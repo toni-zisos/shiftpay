@@ -1,4 +1,13 @@
 import os
+
+def hourly_rate(mode, amount, weekly_hours):
+    if mode == "1":
+        return amount / 25 * 6 / weekly_hours
+    elif mode == "2":
+        return amount * 6 / weekly_hours
+    else:
+        return amount
+
 if os.path.exists("shifts.csv"):
     print("Αποθηκευμένες βάρδιες:")
     with open("shifts.csv", encoding="utf-8") as file:
@@ -6,7 +15,14 @@ if os.path.exists("shifts.csv"):
             parts = line.strip().split(",")
             print(f"{parts[0]} - {parts[1]}: {parts[2]} ώρες - {parts[3]} €")
     print()
-rate = float(input("Ωρομίσθιο: "))
+print("Τρόπος αμοιβής: 1 = μηνιαίος μισθός, 2 = ημερομίσθιο, 3 = ωρομίσθιο")
+mode = input("Επιλογή (1/2/3): ")
+amount = float(input("Ποσό: "))
+weekly_hours = 40
+if mode == "1" or mode == "2":
+    weekly_hours = float(input("Εβδομαδιαίο ωράριο (π.χ. 40): "))
+rate = hourly_rate(mode, amount, weekly_hours)
+print(f"Ωρομίσθιο: {rate} €")
 count = int(input("Πόσες βάρδιες; "))
 total_hours = 0
 total_pay = 0
