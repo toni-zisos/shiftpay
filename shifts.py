@@ -1,4 +1,5 @@
 import os
+from settings import SURCHARGES
 
 def hourly_rate(mode, amount, weekly_hours):
     if mode == "1":
@@ -7,6 +8,16 @@ def hourly_rate(mode, amount, weekly_hours):
         return amount * 6 / weekly_hours
     else:
         return amount
+
+def night_hours(start_min, end_min):
+    night = 0
+    overlap = min(end_min, 6 * 60) - max(start_min, 0)
+    if overlap > 0:
+        night = night + overlap
+    overlap = min(end_min, 30 * 60) - max(start_min, 22 * 60)
+    if overlap > 0:
+        night = night + overlap
+    return night / 60
 
 if os.path.exists("shifts.csv"):
     print("Αποθηκευμένες βάρδιες:")
@@ -23,12 +34,15 @@ if mode == "1" or mode == "2":
     weekly_hours = float(input("Εβδομαδιαίο ωράριο (π.χ. 40): "))
 rate = hourly_rate(mode, amount, weekly_hours)
 print(f"Ωρομίσθιο: {rate} €")
+legal_rate = float(input("Νόμιμο ωρομίσθιο (κατώτατο): "))
 count = int(input("Πόσες βάρδιες; "))
 total_hours = 0
 total_pay = 0
 for i in range(count):
     start = input("Ώρα έναρξης (π.χ. 18:30): ")
     end = input("Ώρα λήξης (π.χ. 23:00): ")
+    sunday = input("Κυριακή ή αργία; (ν/ο): ")
+    sixth = input("6η μέρα εργασίας; (ν/ο): ")
     start_h, start_m = start.split(":")
     end_h, end_m = end.split(":")
     start_min = int(start_h) * 60 + int(start_m)
@@ -37,9 +51,25 @@ for i in range(count):
         end_min = end_min + 24 * 60
     hours = (end_min - start_min) / 60
     pay = hours * rate
+    if sunday == "ν" or sunday == "n":
+        pay = pay + hours * legal_rate * SURCHARGES["sunday"]
+    night = night_hours(start_min, end_min)
+    pay = pay + night * legal_rate * SURCHARGES["night"]
+    if sixth == "ν" or sixth == "n":
+        pay = pay + hours * rate * SURCHARGES["sixth_day"]
     print(f"Βάρδια {i + 1}: {hours} ώρες - {pay} €")
     total_hours = total_hours + hours
     total_pay = total_pay + pay
     with open("shifts.csv", "a", encoding="utf-8") as file:
         file.write(f"{start},{end},{hours},{pay}\n")
+overwork = 0
+overtime = 0
+if total_hours > 45:
+    overwork = 5
+    overtime = total_hours - 45
+elif total_hours > 40:
+    overwork = total_hours - 40
+total_pay = total_pay + overwork * rate * SURCHARGES["overwork"]
+total_pay = total_pay + overtime * rate * SURCHARGES["overtime"]
+print(f"Υπερεργασία: {overwork} ώρες - Υπερωρία: {overtime} ώρες")
 print(f"Σύνολο: {total_hours} ώρες - {total_pay} €")
