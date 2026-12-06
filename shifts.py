@@ -33,7 +33,7 @@ weekly_hours = 40
 if mode == "1" or mode == "2":
     weekly_hours = float(input("Εβδομαδιαίο ωράριο (π.χ. 40): "))
 rate = hourly_rate(mode, amount, weekly_hours)
-print(f"Ωρομίσθιο: {rate} €")
+print(f"Ωρομίσθιο: {round(rate, 2)} €")
 print("Κλάδος: 1 = Επισιτισμός (ΣΣΕ), 2 = Χωρίς ΣΣΕ (εθνικός κατώτατος)")
 sector = input("Επιλογή (1/2): ")
 if sector == "1":
@@ -51,7 +51,7 @@ else:
     else:
         job = "Εργάτης"
         legal_rate = hourly_rate("2", MINIMUM["daily"], 40)
-print(f"{job}: νόμιμο ωρομίσθιο {legal_rate} €")
+print(f"{job}: νόμιμο ωρομίσθιο {round(legal_rate, 2)} €")
 if rate < legal_rate:
     print("Προσοχή: παίρνεις λιγότερα από το κατώτατο!")
 count = int(input("Πόσες βάρδιες; "))
@@ -76,11 +76,11 @@ for i in range(count):
     pay = pay + night * legal_rate * SURCHARGES["night"]
     if sixth == "ν" or sixth == "n":
         pay = pay + hours * rate * SURCHARGES["sixth_day"]
-    print(f"Βάρδια {i + 1}: {hours} ώρες - {pay} €")
+    print(f"Βάρδια {i + 1}: {round(hours, 2)} ώρες - {round(pay, 2)} €")
     total_hours = total_hours + hours
     total_pay = total_pay + pay
     with open("shifts.csv", "a", encoding="utf-8") as file:
-        file.write(f"{start},{end},{hours},{pay}\n")
+        file.write(f"{start},{end},{round(hours, 2)},{round(pay, 2)}\n")
 overwork = 0
 overtime = 0
 if total_hours > 45:
@@ -90,5 +90,5 @@ elif total_hours > 40:
     overwork = total_hours - 40
 total_pay = total_pay + overwork * rate * SURCHARGES["overwork"]
 total_pay = total_pay + overtime * rate * SURCHARGES["overtime"]
-print(f"Υπερεργασία: {overwork} ώρες - Υπερωρία: {overtime} ώρες")
-print(f"Σύνολο: {total_hours} ώρες - {total_pay} €")
+print(f"Υπερεργασία: {round(overwork, 2)} ώρες - Υπερωρία: {round(overtime, 2)} ώρες")
+print(f"Σύνολο: {round(total_hours, 2)} ώρες - {round(total_pay, 2)} €")
