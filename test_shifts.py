@@ -1,4 +1,4 @@
-from shifts import hourly_rate, night_hours
+from shifts import hourly_rate, night_hours, shift_pay
 
 
 def test_hourly_rate():
@@ -8,7 +8,14 @@ def test_hourly_rate():
 
 
 def test_night_hours():
-        assert night_hours(18 * 60, 23 * 60) == 1.0
-        assert night_hours(20 * 60, 26 * 60) == 4.0
-        assert night_hours(10 * 60, 14 * 60) == 0
-        assert night_hours(4 * 60, 8 * 60) == 2.0
+    assert night_hours(18 * 60, 23 * 60) == 1.0
+    assert night_hours(20 * 60, 26 * 60) == 4.0
+    assert night_hours(10 * 60, 14 * 60) == 0
+    assert night_hours(4 * 60, 8 * 60) == 2.0
+
+
+def test_shift_pay():
+    assert round(shift_pay(18 * 60, 23 * 60, 7, 6.3, False, False), 2) == 36.58
+    assert round(shift_pay(18 * 60, 23 * 60, 7, 6.3, True, False), 2) == 60.2
+    assert round(shift_pay(10 * 60, 14 * 60, 5.5, 5, False, True), 2) == 30.8
+    assert round(shift_pay(10 * 60, 14 * 60, 5.5, 5, True, True), 2) == 45.8
