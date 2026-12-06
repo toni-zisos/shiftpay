@@ -19,6 +19,13 @@ def night_hours(start_min, end_min):
         night = night + overlap
     return night / 60
 
+def ask_number(message):
+    while True:
+        try:
+            return float(input(message))
+        except ValueError:
+            print("Γράψε αριθμό (π.χ. 7 ή 6.5).")
+
 if os.path.exists("shifts.csv"):
     print("Αποθηκευμένες βάρδιες:")
     with open("shifts.csv", encoding="utf-8") as file:
@@ -30,10 +37,10 @@ print("Τρόπος αμοιβής: 1 = μηνιαίος μισθός, 2 = ημ�
 mode = input("Επιλογή (1/2/3): ")
 while mode != "1" and mode != "2" and mode != "3":
     mode = input("Λάθος επιλογή. Γράψε 1, 2 ή 3: ")
-amount = float(input("Ποσό: "))
+amount = ask_number("Ποσό: ")
 weekly_hours = 40
 if mode == "1" or mode == "2":
-    weekly_hours = float(input("Εβδομαδιαίο ωράριο (π.χ. 40): "))
+    weekly_hours = ask_number("Εβδομαδιαίο ωράριο (π.χ. 40): ")
 rate = hourly_rate(mode, amount, weekly_hours)
 print(f"Ωρομίσθιο: {round(rate, 2)} €")
 print("Κλάδος: 1 = Επισιτισμός (ΣΣΕ), 2 = Χωρίς ΣΣΕ (εθνικός κατώτατος)")
@@ -44,9 +51,9 @@ if sector == "1":
     jobs = list(WAGES)
     for i in range(len(jobs)):
         print(f"{i + 1} = {jobs[i]}")
-    choice = int(input("Ειδικότητα (αριθμός): "))
+    choice = int(ask_number("Ειδικότητα (αριθμός): "))
     while choice < 1 or choice > len(jobs):
-        choice = int(input(f"Λάθος αριθμός. Γράψε από 1 έως {len(jobs)}: "))
+        choice = int(ask_number(f"Λάθος αριθμός. Γράψε από 1 έως {len(jobs)}: "))
     job = jobs[choice - 1]
     legal_rate = hourly_rate("1", WAGES[job], 40)
 else:
@@ -62,7 +69,7 @@ else:
 print(f"{job}: νόμιμο ωρομίσθιο {round(legal_rate, 2)} €")
 if rate < legal_rate:
     print("Προσοχή: παίρνεις λιγότερα από το κατώτατο!")
-count = int(input("Πόσες βάρδιες; "))
+count = int(ask_number("Πόσες βάρδιες; "))
 total_hours = 0
 total_pay = 0
 for i in range(count):
