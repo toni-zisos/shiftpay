@@ -48,7 +48,12 @@ print("Τρόπος αμοιβής: 1 = μηνιαίος μισθός, 2 = ημ�
 mode = input("Επιλογή (1/2/3): ")
 while mode != "1" and mode != "2" and mode != "3":
     mode = input("Λάθος επιλογή. Γράψε 1, 2 ή 3: ")
-amount = ask_number("Ποσό: ")
+if mode == "1":
+    amount = ask_number("Μηνιαίος μισθός (€): ")
+elif mode == "2":
+    amount = ask_number("Ημερομίσθιο (€): ")
+else:
+    amount = ask_number("Ωρομίσθιο (€): ")
 weekly_hours = 40
 if mode == "1" or mode == "2":
     weekly_hours = ask_number("Εβδομαδιαίο ωράριο (π.χ. 40): ")
