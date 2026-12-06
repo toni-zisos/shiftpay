@@ -28,6 +28,8 @@ if os.path.exists("shifts.csv"):
     print()
 print("Τρόπος αμοιβής: 1 = μηνιαίος μισθός, 2 = ημερομίσθιο, 3 = ωρομίσθιο")
 mode = input("Επιλογή (1/2/3): ")
+while mode != "1" and mode != "2" and mode != "3":
+    mode = input("Λάθος επιλογή. Γράψε 1, 2 ή 3: ")
 amount = float(input("Ποσό: "))
 weekly_hours = 40
 if mode == "1" or mode == "2":
