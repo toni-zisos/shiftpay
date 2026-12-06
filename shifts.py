@@ -46,6 +46,17 @@ def ask_yes_no(message):
             return False
         print("Γράψε ν (ναι) ή ο (όχι).")
 
+def shift_pay(start_min, end_min, rate, legal_rate, sunday, sixth):
+    hours = (end_min - start_min) / 60
+    pay = hours * rate
+    if sunday:
+        pay = pay + hours * legal_rate * SURCHARGES["sunday"]
+    night = night_hours(start_min, end_min)
+    pay = pay + night * legal_rate * SURCHARGES["night"]
+    if sixth:
+        pay = pay + hours * rate * SURCHARGES["sixth_day"]
+    return pay
+
 def main():
     if os.path.exists("shifts.csv"):
         print("Αποθηκευμένες βάρδιες:")
@@ -110,13 +121,7 @@ def main():
         if end_min < start_min:
             end_min = end_min + 24 * 60
         hours = (end_min - start_min) / 60
-        pay = hours * rate
-        if sunday:
-            pay = pay + hours * legal_rate * SURCHARGES["sunday"]
-        night = night_hours(start_min, end_min)
-        pay = pay + night * legal_rate * SURCHARGES["night"]
-        if sixth:
-            pay = pay + hours * rate * SURCHARGES["sixth_day"]
+        pay = shift_pay(start_min, end_min, rate, legal_rate, sunday, sixth)
         print(f"Βάρδια {i + 1}: {round(hours, 2)} ώρες - {round(pay, 2)} €")
         total_hours = total_hours + hours
         total_pay = total_pay + pay
