@@ -45,10 +45,14 @@ if sector == "1":
     for i in range(len(jobs)):
         print(f"{i + 1} = {jobs[i]}")
     choice = int(input("Ειδικότητα (αριθμός): "))
+    while choice < 1 or choice > len(jobs):
+        choice = int(input(f"Λάθος αριθμός. Γράψε από 1 έως {len(jobs)}: "))
     job = jobs[choice - 1]
     legal_rate = hourly_rate("1", WAGES[job], 40)
 else:
     worker = input("1 = υπάλληλος (μισθός), 2 = εργάτης (ημερομίσθιο): ")
+    while worker != "1" and worker != "2":
+        worker = input("Λάθος επιλογή. Γράψε 1 ή 2: ")
     if worker == "1":
         job = "Υπάλληλος"
         legal_rate = hourly_rate("1", MINIMUM["monthly"], 40)
