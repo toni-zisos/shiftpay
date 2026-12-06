@@ -34,7 +34,13 @@ if mode == "1" or mode == "2":
     weekly_hours = float(input("Εβδομαδιαίο ωράριο (π.χ. 40): "))
 rate = hourly_rate(mode, amount, weekly_hours)
 print(f"Ωρομίσθιο: {rate} €")
-legal_rate = float(input("Νόμιμο ωρομίσθιο (κατώτατο): "))
+jobs = list(WAGES)
+for i in range(len(jobs)):
+    print(f"{i + 1} = {jobs[i]}")
+choice = int(input("Ειδικότητα (αριθμός): "))
+job = jobs[choice - 1]
+legal_rate = hourly_rate("1", WAGES[job], 40)
+print(f"{job}: νόμιμο ωρομίσθιο {legal_rate} €")
 count = int(input("Πόσες βάρδιες; "))
 total_hours = 0
 total_pay = 0
