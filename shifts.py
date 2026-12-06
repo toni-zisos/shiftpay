@@ -41,6 +41,8 @@ choice = int(input("Ειδικότητα (αριθμός): "))
 job = jobs[choice - 1]
 legal_rate = hourly_rate("1", WAGES[job], 40)
 print(f"{job}: νόμιμο ωρομίσθιο {legal_rate} €")
+if rate < legal_rate:
+    print("Προσοχή: παίρνεις λιγότερα από το κατώτατο της ΣΣΕ!")
 count = int(input("Πόσες βάρδιες; "))
 total_hours = 0
 total_pay = 0
