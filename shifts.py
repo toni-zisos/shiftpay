@@ -26,6 +26,17 @@ def ask_number(message):
         except ValueError:
             print("Γράψε αριθμό (π.χ. 7 ή 6.5).")
 
+def ask_time(message):
+    while True:
+        text = input(message)
+        try:
+            h, m = text.split(":")
+            if 0 <= int(h) <= 23 and 0 <= int(m) <= 59:
+                return text
+        except ValueError:
+            pass
+        print("Γράψε ώρα σαν 18:30 (από 00:00 έως 23:59).")
+
 if os.path.exists("shifts.csv"):
     print("Αποθηκευμένες βάρδιες:")
     with open("shifts.csv", encoding="utf-8") as file:
@@ -73,8 +84,8 @@ count = int(ask_number("Πόσες βάρδιες; "))
 total_hours = 0
 total_pay = 0
 for i in range(count):
-    start = input("Ώρα έναρξης (π.χ. 18:30): ")
-    end = input("Ώρα λήξης (π.χ. 23:00): ")
+    start = ask_time("Ώρα έναρξης (π.χ. 18:30): ")
+    end = ask_time("Ώρα λήξης (π.χ. 23:00): ")
     sunday = input("Κυριακή ή αργία; (ν/ο): ")
     sixth = input("6η μέρα εργασίας; (ν/ο): ")
     start_h, start_m = start.split(":")
