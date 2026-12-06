@@ -1,5 +1,5 @@
 import os
-from settings import SURCHARGES, WAGES
+from settings import SURCHARGES, WAGES, MINIMUM
 
 def hourly_rate(mode, amount, weekly_hours):
     if mode == "1":
@@ -34,15 +34,26 @@ if mode == "1" or mode == "2":
     weekly_hours = float(input("Εβδομαδιαίο ωράριο (π.χ. 40): "))
 rate = hourly_rate(mode, amount, weekly_hours)
 print(f"Ωρομίσθιο: {rate} €")
-jobs = list(WAGES)
-for i in range(len(jobs)):
-    print(f"{i + 1} = {jobs[i]}")
-choice = int(input("Ειδικότητα (αριθμός): "))
-job = jobs[choice - 1]
-legal_rate = hourly_rate("1", WAGES[job], 40)
+print("Κλάδος: 1 = Επισιτισμός (ΣΣΕ), 2 = Χωρίς ΣΣΕ (εθνικός κατώτατος)")
+sector = input("Επιλογή (1/2): ")
+if sector == "1":
+    jobs = list(WAGES)
+    for i in range(len(jobs)):
+        print(f"{i + 1} = {jobs[i]}")
+    choice = int(input("Ειδικότητα (αριθμός): "))
+    job = jobs[choice - 1]
+    legal_rate = hourly_rate("1", WAGES[job], 40)
+else:
+    worker = input("1 = υπάλληλος (μισθός), 2 = εργάτης (ημερομίσθιο): ")
+    if worker == "1":
+        job = "Υπάλληλος"
+        legal_rate = hourly_rate("1", MINIMUM["monthly"], 40)
+    else:
+        job = "Εργάτης"
+        legal_rate = hourly_rate("2", MINIMUM["daily"], 40)
 print(f"{job}: νόμιμο ωρομίσθιο {legal_rate} €")
 if rate < legal_rate:
-    print("Προσοχή: παίρνεις λιγότερα από το κατώτατο της ΣΣΕ!")
+    print("Προσοχή: παίρνεις λιγότερα από το κατώτατο!")
 count = int(input("Πόσες βάρδιες; "))
 total_hours = 0
 total_pay = 0
