@@ -38,6 +38,8 @@ rate = hourly_rate(mode, amount, weekly_hours)
 print(f"Ωρομίσθιο: {round(rate, 2)} €")
 print("Κλάδος: 1 = Επισιτισμός (ΣΣΕ), 2 = Χωρίς ΣΣΕ (εθνικός κατώτατος)")
 sector = input("Επιλογή (1/2): ")
+while sector != "1" and sector != "2":
+    sector = input("Λάθος επιλογή. Γράψε 1 ή 2: ")
 if sector == "1":
     jobs = list(WAGES)
     for i in range(len(jobs)):
