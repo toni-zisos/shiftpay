@@ -37,6 +37,15 @@ def ask_time(message):
             pass
         print("Γράψε ώρα σαν 18:30 (από 00:00 έως 23:59).")
 
+def ask_yes_no(message):
+    while True:
+        answer = input(message)
+        if answer == "ν" or answer == "n":
+            return True
+        if answer == "ο" or answer == "o":
+            return False
+        print("Γράψε ν (ναι) ή ο (όχι).")
+
 if os.path.exists("shifts.csv"):
     print("Αποθηκευμένες βάρδιες:")
     with open("shifts.csv", encoding="utf-8") as file:
@@ -91,8 +100,8 @@ total_pay = 0
 for i in range(count):
     start = ask_time("Ώρα έναρξης (π.χ. 18:30): ")
     end = ask_time("Ώρα λήξης (π.χ. 23:00): ")
-    sunday = input("Κυριακή ή αργία; (ν/ο): ")
-    sixth = input("6η μέρα εργασίας; (ν/ο): ")
+    sunday = ask_yes_no("Κυριακή ή αργία; (ν/ο): ")
+    sixth = ask_yes_no("6η μέρα εργασίας; (ν/ο): ")
     start_h, start_m = start.split(":")
     end_h, end_m = end.split(":")
     start_min = int(start_h) * 60 + int(start_m)
@@ -101,11 +110,11 @@ for i in range(count):
         end_min = end_min + 24 * 60
     hours = (end_min - start_min) / 60
     pay = hours * rate
-    if sunday == "ν" or sunday == "n":
+    if sunday:
         pay = pay + hours * legal_rate * SURCHARGES["sunday"]
     night = night_hours(start_min, end_min)
     pay = pay + night * legal_rate * SURCHARGES["night"]
-    if sixth == "ν" or sixth == "n":
+    if sixth:
         pay = pay + hours * rate * SURCHARGES["sixth_day"]
     print(f"Βάρδια {i + 1}: {round(hours, 2)} ώρες - {round(pay, 2)} €")
     total_hours = total_hours + hours
