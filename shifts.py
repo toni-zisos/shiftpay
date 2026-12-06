@@ -1,5 +1,5 @@
 import os
-from settings import SURCHARGES
+from settings import SURCHARGES, WAGES
 
 def hourly_rate(mode, amount, weekly_hours):
     if mode == "1":
