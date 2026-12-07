@@ -1,4 +1,4 @@
-from project import hourly_rate, night_hours, shift_pay
+from shiftpay import hourly_rate, night_hours, shift_pay
 
 
 def test_hourly_rate():
