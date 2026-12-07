@@ -62,6 +62,18 @@ function showShifts() {
     }
 }
 
+function addColon(event) {
+    const digits = event.target.value.replace(/\D/g, "").slice(0, 4);
+    if (digits.length > 2) {
+        event.target.value = digits.slice(0, 2) + ":" + digits.slice(2);
+    } else {
+        event.target.value = digits;
+    }
+}
+
+document.getElementById("start").addEventListener("input", addColon);
+document.getElementById("end").addEventListener("input", addColon);
+
 form.addEventListener("submit", function (event) {
     event.preventDefault();
 

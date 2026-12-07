@@ -38,8 +38,8 @@
         </label>
         <label><input type="checkbox" id="continuous"> Επιχείρηση συνεχούς λειτουργίας με βάρδιες</label>
 
-        <label>Έναρξη <input type="time" id="start" required></label>
-        <label>Λήξη <input type="time" id="end" required></label>
+        <label>Έναρξη <input type="text" id="start" inputmode="numeric" maxlength="5" placeholder="18:30" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Γράψε ώρα σαν 18:30" required></label>
+        <label>Λήξη <input type="text" id="end" inputmode="numeric" maxlength="5" placeholder="23:00" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Γράψε ώρα σαν 23:00" required></label>
         <label><input type="checkbox" id="sunday"> Κυριακή ή αργία</label>
         <label><input type="checkbox" id="sixth"> Ρεπό (6η μέρα)</label>
 
