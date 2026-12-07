@@ -46,7 +46,7 @@ def ask_yes_no(message):
             return False
         print("Γράψε ν (ναι) ή ο (όχι).")
 
-def shift_pay(start_min, end_min, rate, legal_rate, sunday, sixth):
+def shift_pay(start_min, end_min, rate, legal_rate, sunday, sixth, sixth_rate):
     hours = (end_min - start_min) / 60
     pay = hours * rate
     if sunday:
@@ -54,7 +54,7 @@ def shift_pay(start_min, end_min, rate, legal_rate, sunday, sixth):
     night = night_hours(start_min, end_min)
     pay = pay + night * legal_rate * SURCHARGES["night"]
     if sixth:
-        pay = pay + hours * rate * SURCHARGES["sixth_day"]
+        pay = pay + hours * rate * sixth_rate
     return pay
 
 def main():
@@ -93,7 +93,9 @@ def main():
             choice = int(ask_number(f"Λάθος αριθμός. Γράψε από 1 έως {len(jobs)}: "))
         job = jobs[choice - 1]
         legal_rate = hourly_rate("1", WAGES[job], 40)
+        sixth_rate = SURCHARGES["rest_day_catering"]
     else:
+        sixth_rate = SURCHARGES["sixth_day"]
         worker = input("1 = υπάλληλος (μισθός), 2 = εργάτης (ημερομίσθιο): ")
         while worker != "1" and worker != "2":
             worker = input("Λάθος επιλογή. Γράψε 1 ή 2: ")
@@ -114,7 +116,7 @@ def main():
         start = ask_time("Ώρα έναρξης (π.χ. 18:30): ")
         end = ask_time("Ώρα λήξης (π.χ. 23:00): ")
         sunday = ask_yes_no("Κυριακή ή αργία; (ν/ο): ")
-        sixth = ask_yes_no("6η μέρα εργασίας; (ν/ο): ")
+        sixth = ask_yes_no("Δούλεψες ρεπό (6η μέρα); (ν/ο): ")
         start_h, start_m = start.split(":")
         end_h, end_m = end.split(":")
         start_min = int(start_h) * 60 + int(start_m)
@@ -122,7 +124,7 @@ def main():
         if end_min < start_min:
             end_min = end_min + 24 * 60
         hours = (end_min - start_min) / 60
-        pay = shift_pay(start_min, end_min, rate, legal_rate, sunday, sixth)
+        pay = shift_pay(start_min, end_min, rate, legal_rate, sunday, sixth, sixth_rate)
         print(f"Βάρδια {i + 1}: {round(hours, 2)} ώρες - {round(pay, 2)} €")
         total_hours = total_hours + hours
         if not sixth:

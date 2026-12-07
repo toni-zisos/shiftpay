@@ -15,7 +15,8 @@ def test_night_hours():
 
 
 def test_shift_pay():
-    assert round(shift_pay(18 * 60, 23 * 60, 7, 6.3, False, False), 2) == 36.58
-    assert round(shift_pay(18 * 60, 23 * 60, 7, 6.3, True, False), 2) == 60.2
-    assert round(shift_pay(10 * 60, 14 * 60, 5.5, 5, False, True), 2) == 30.8
-    assert round(shift_pay(10 * 60, 14 * 60, 5.5, 5, True, True), 2) == 45.8
+    assert round(shift_pay(18 * 60, 23 * 60, 7, 6.3, False, False, 0.40), 2) == 36.58
+    assert round(shift_pay(18 * 60, 23 * 60, 7, 6.3, True, False, 0.40), 2) == 60.2
+    assert round(shift_pay(10 * 60, 14 * 60, 5.5, 5, False, True, 0.40), 2) == 30.8
+    assert round(shift_pay(10 * 60, 14 * 60, 5.5, 5, True, True, 0.40), 2) == 45.8
+    assert round(shift_pay(10 * 60, 14 * 60, 5.5, 5, False, True, 0.10), 2) == 24.2
