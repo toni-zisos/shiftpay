@@ -109,6 +109,7 @@ def main():
     count = int(ask_number("Πόσες βάρδιες; "))
     total_hours = 0
     total_pay = 0
+    week_hours = 0
     for i in range(count):
         start = ask_time("Ώρα έναρξης (π.χ. 18:30): ")
         end = ask_time("Ώρα λήξης (π.χ. 23:00): ")
@@ -124,16 +125,18 @@ def main():
         pay = shift_pay(start_min, end_min, rate, legal_rate, sunday, sixth)
         print(f"Βάρδια {i + 1}: {round(hours, 2)} ώρες - {round(pay, 2)} €")
         total_hours = total_hours + hours
+        if not sixth:
+            week_hours = week_hours + hours
         total_pay = total_pay + pay
         with open("shifts.csv", "a", encoding="utf-8") as file:
             file.write(f"{start},{end},{round(hours, 2)},{round(pay, 2)}\n")
     overwork = 0
     overtime = 0
-    if total_hours > 45:
+    if week_hours > 45:
         overwork = 5
-        overtime = total_hours - 45
-    elif total_hours > 40:
-        overwork = total_hours - 40
+        overtime = week_hours - 45
+    elif week_hours > 40:
+        overwork = week_hours - 40
     total_pay = total_pay + overwork * rate * SURCHARGES["overwork"]
     total_pay = total_pay + overtime * rate * SURCHARGES["overtime"]
     print(f"Υπερεργασία: {round(overwork, 2)} ώρες - Υπερωρία: {round(overtime, 2)} ώρες")
