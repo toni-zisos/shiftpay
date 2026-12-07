@@ -98,4 +98,7 @@ form.addEventListener("submit", function (event) {
         text = text + " · Προσοχή: παίρνεις λιγότερα από το κατώτατο!";
     }
     result.textContent = text;
+    result.style.animation = "none";
+    result.offsetWidth;
+    result.style.animation = "";
 });
