@@ -42,3 +42,51 @@ for (const job in WAGES) {
     option.textContent = job;
     jobSelect.appendChild(option);
 }
+
+const form = document.getElementById("shift-form");
+const result = document.getElementById("result");
+
+function toMinutes(time) {
+    const parts = time.split(":");
+    return Number(parts[0]) * 60 + Number(parts[1]);
+}
+
+form.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const mode = document.getElementById("mode").value;
+    const amount = Number(document.getElementById("amount").value);
+    const weeklyHours = Number(document.getElementById("weekly-hours").value);
+    const rate = hourlyRate(mode, amount, weeklyHours);
+
+    const sector = document.getElementById("sector").value;
+    let legalRate;
+    let sixthRate;
+    if (sector === "1") {
+        legalRate = hourlyRate("1", WAGES[jobSelect.value], 40);
+        sixthRate = SURCHARGES.rest_day_catering;
+    } else {
+        legalRate = hourlyRate("1", MINIMUM.monthly, 40);
+        sixthRate = SURCHARGES.sixth_day_other;
+    }
+
+    const startMin = toMinutes(document.getElementById("start").value);
+    let endMin = toMinutes(document.getElementById("end").value);
+    if (endMin < startMin) {
+        endMin = endMin + 24 * 60;
+    }
+    const sunday = document.getElementById("sunday").checked;
+    const sixth = document.getElementById("sixth").checked;
+    let dayRate = sixthRate;
+    if (sunday && sector === "1") {
+        dayRate = 0;
+    }
+
+    const hours = (endMin - startMin) / 60;
+    const pay = shiftPay(startMin, endMin, rate, legalRate, sunday, sixth, dayRate);
+    let text = hours.toFixed(2) + " ώρες - " + pay.toFixed(2) + " €";
+    if (rate < legalRate) {
+        text = text + " · Προσοχή: παίρνεις λιγότερα από το κατώτατο!";
+    }
+    result.textContent = text;
+});
