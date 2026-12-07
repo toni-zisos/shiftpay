@@ -29,7 +29,7 @@ function shiftPay(startMinm, endMin, rate, legalRate, sunday, sixth, sixthRate) 
     }
     pay = pay + nightHours(startMinm, endMin) * legalRate * SURCHARGES.night;
     if (sixth) {
-        pay = pay + hours *rate * sixthRate;
+        pay = pay + hours * rate * sixthRate;
     }
     return pay;
 }
@@ -66,8 +66,17 @@ form.addEventListener("submit", function (event) {
         legalRate = hourlyRate("1", WAGES[jobSelect.value], 40);
         sixthRate = SURCHARGES.rest_day_catering;
     } else {
-        legalRate = hourlyRate("1", MINIMUM.monthly, 40);
-        sixthRate = SURCHARGES.sixth_day_other;
+        const worker = document.getElementById("worker").value;
+        if (worker === "1") {
+            legalRate = hourlyRate("1", MINIMUM.monthly, 40);
+        } else {
+            legalRate = hourlyRate("2", MINIMUM.daily, 40);
+        }
+        if (document.getElementById("continuous").checked) {
+            sixthRate = SURCHARGES.sixth_day;
+        } else {
+            sixthRate = SURCHARGES.sixth_day_other;
+        }
     }
 
     const startMin = toMinutes(document.getElementById("start").value);
