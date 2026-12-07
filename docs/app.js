@@ -47,6 +47,7 @@ const form = document.getElementById("shift-form");
 const result = document.getElementById("result");
 const shiftList = document.getElementById("shift-list");
 const shifts = [];
+const DAYS = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"];
 
 function toMinutes(time) {
     const parts = time.split(":");
@@ -57,10 +58,16 @@ function showShifts() {
     shiftList.textContent = "";
     for (let i = 0; i < shifts.length; i++) {
         const item = document.createElement("li");
-        item.textContent = "Βάρδια " + (i + 1) + ": " + shifts[i].hours.toFixed(2) + " ώρες - " + shifts[i].pay.toFixed(2) + " €";
+        const d = new Date(shifts[i].date + "T00:00");
+                item.textContent = DAYS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + ": " + shifts[i].hours.toFixed(2) + " ώρες - " + shifts[i].pay.toFixed(2) + " €";
         shiftList.appendChild(item);
     }
 }
+
+document.getElementById("date").addEventListener("change", function (event) {
+    const day = new Date(event.target.value + "T00:00").getDay();
+    document.getElementById("day-name").textContent = DAYS[day];
+});
 
 function addColon(event) {
     const digits = event.target.value.replace(/\D/g, "").slice(0, 4);
@@ -107,7 +114,10 @@ form.addEventListener("submit", function (event) {
     if (endMin < startMin) {
         endMin = endMin + 24 * 60;
     }
-    const sunday = document.getElementById("sunday").checked;
+    const date = document.getElementById("date").value;
+    const day = new Date(date + "T00:00").getDay();
+    const holiday = document.getElementById("holiday").checked;
+    const sunday = day === 0 || holiday;
     const sixth = document.getElementById("sixth").checked;
     let dayRate = sixthRate;
     if (sunday && sector === "1") {
@@ -124,6 +134,6 @@ form.addEventListener("submit", function (event) {
     result.style.animation = "none";
     result.offsetWidth;
     result.style.animation = "";
-    shifts.push({ hours: hours, pay: pay, sixth: sixth });
+    shifts.push({ date: date, hours: hours, pay: pay, sixth: sixth });
     showShifts();
 });

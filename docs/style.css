@@ -191,3 +191,9 @@ button:active {
     border-radius: 10px;
     animation: rise 0.4s ease-out;
 }
+
+#day-name {
+    display: block;
+    margin-top: 6px;
+    color: #fbbf24;
+}
