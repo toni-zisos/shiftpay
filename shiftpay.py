@@ -124,7 +124,10 @@ def main():
         if end_min < start_min:
             end_min = end_min + 24 * 60
         hours = (end_min - start_min) / 60
-        pay = shift_pay(start_min, end_min, rate, legal_rate, sunday, sixth, sixth_rate)
+        day_rate = sixth_rate
+        if sunday and sector == "1":
+            day_rate = 0
+        pay = shift_pay(start_min, end_min, rate, legal_rate, sunday, sixth, day_rate)
         print(f"Βάρδια {i + 1}: {round(hours, 2)} ώρες - {round(pay, 2)} €")
         total_hours = total_hours + hours
         if not sixth:
