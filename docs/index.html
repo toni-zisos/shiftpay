@@ -12,6 +12,35 @@
     <h1>ShiftPay</h1>
     <p>Υπολογιστής ωρών και αμοιβής για βάρδιες στην Ελλάδα.</p>
     <p><small>Ενδεικτικός υπολογισμός, όχι νομική ή λογιστική συμβουλή.</small></p>
+    <form id="shift-form">
+        <label>Τρόπος αμοιβής
+            <select id="mode">
+                <option value="1">Μηνιαίος μισθός</option>
+                <option value="2">Ημερομίσθιο</option>
+                <option value="3" selected>Ωρομίσθιο</option>
+            </select>
+        </label>
+        <label>Ποσό (€) <input type="number" id="amount" step="0.01" min="0" required></label>
+        <label>Εβδομαδιαίες ώρες <input type="number" id="weekly-hours" value="40" min="1"></label>
+
+        <label>Κλάδος
+            <select id="sector">
+                <option value="1">Επισιτισμός (ΣΣΕ)</option>
+                <option value="2">Χωρίς ΣΣΕ (εθνικός κατώτατος)</option>
+            </select>
+        </label>
+        <label>Ειδικότητα <select id="job"></select></label>
+
+        <label>Έναρξη <input type="time" id="start" required></label>
+        <label>Λήξη <input type="time" id="end" required></label>
+        <label><input type="checkbox" id="sunday"> Κυριακή ή αργία</label>
+        <label><input type="checkbox" id="sixth"> Ρεπό (6η μέρα)</label>
+
+        <button type="submit">Υπολόγισε</button>
+    </form>
+    <p id="result"></p>
+    <script src="settings.js"></script>
+    <script src="app.js"></script>
 </body>
 
 </html>
