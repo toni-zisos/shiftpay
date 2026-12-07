@@ -45,10 +45,21 @@ for (const job in WAGES) {
 
 const form = document.getElementById("shift-form");
 const result = document.getElementById("result");
+const shiftList = document.getElementById("shift-list");
+const shifts = [];
 
 function toMinutes(time) {
     const parts = time.split(":");
     return Number(parts[0]) * 60 + Number(parts[1]);
+}
+
+function showShifts() {
+    shiftList.textContent = "";
+    for (let i = 0; i < shifts.length; i++) {
+        const item = document.createElement("li");
+        item.textContent = "Βάρδια " + (i + 1) + ": " + shifts[i].hours.toFixed(2) + " ώρες - " + shifts[i].pay.toFixed(2) + " €";
+        shiftList.appendChild(item);
+    }
 }
 
 form.addEventListener("submit", function (event) {
@@ -101,4 +112,6 @@ form.addEventListener("submit", function (event) {
     result.style.animation = "none";
     result.offsetWidth;
     result.style.animation = "";
+    shifts.push({ hours: hours, pay: pay, sixth: sixth });
+    showShifts();
 });
