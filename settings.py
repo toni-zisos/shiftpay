@@ -6,6 +6,7 @@ SURCHARGES = {
     "overtime": 0.40,
     "sixth_day": 0.40,
     "rest_day_catering": 0.10,
+    "sixth_day_other": 0.30,
 }
 
 # Βασικοί μηνιαίοι μισθοί ΣΣΕ επισιτισμού, από 1/4/2026 (taxheaven.gr/labordoc/52)

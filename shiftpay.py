@@ -95,7 +95,11 @@ def main():
         legal_rate = hourly_rate("1", WAGES[job], 40)
         sixth_rate = SURCHARGES["rest_day_catering"]
     else:
-        sixth_rate = SURCHARGES["sixth_day"]
+        continuous = ask_yes_no("Επιχείρηση συνεχούς λειτουργίας με βάρδιες; (ν/ο): ")
+        if continuous:
+            sixth_rate = SURCHARGES["sixth_day"]
+        else:
+            sixth_rate = SURCHARGES["sixth_day_other"]
         worker = input("1 = υπάλληλος (μισθός), 2 = εργάτης (ημερομίσθιο): ")
         while worker != "1" and worker != "2":
             worker = input("Λάθος επιλογή. Γράψε 1 ή 2: ")
