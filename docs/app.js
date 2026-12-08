@@ -21,12 +21,12 @@ function nightHours(startMin, endMin) {
     return night / 60;
 }
 
-function sundayHours(day, holiday, startMin, endMin) {
+function sundayHours(startSpecial, nextSpecial, startMin, endMin) {
     let hours = 0;
-    if (day === 0 || holiday) {
+    if (startSpecial) {
         hours = hours + (Math.min(endMin, 24 * 60) - startMin) / 60;
     }
-    if (day === 6 && endMin > 24 * 60) {
+    if (nextSpecial && endMin > 24 * 60) {
         hours = hours + (endMin - 24 * 60) / 60;
     }
     return hours;
@@ -231,7 +231,12 @@ form.addEventListener("submit", function (event) {
     const date = document.getElementById("date").value;
     const day = new Date(date + "T00:00").getDay();
     const holiday = document.getElementById("holiday").checked;
-    const sundayHrs = sundayHours(day, holiday, startMin, endMin);
+    const startSpecial = day === 0 || holiday || isHoliday(date);
+    const next = new Date(date + "T00:00");
+    next.setDate(next.getDate() + 1);
+    const nextDate = next.getFullYear() + "-" + String(next.getMonth() + 1).padStart(2, "0") + "-" + String(next.getDate()).padStart(2, "0");
+    const nextSpecial = next.getDay() === 0 || isHoliday(nextDate);
+    const sundayHrs = sundayHours(startSpecial, nextSpecial, startMin, endMin);
     const sixth = document.getElementById("sixth").checked;
     let dayRate = sixthRate;
     if (sundayHrs > 0 && sector === "1") {
