@@ -75,6 +75,16 @@ function showShifts() {
         const item = document.createElement("li");
         const d = new Date(shifts[i].date + "T00:00");
         item.textContent = DAYS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + ": " + shifts[i].hours.toFixed(2) + " ώρες - " + shifts[i].pay.toFixed(2) + " €";
+        const remove = document.createElement("button");
+        remove.textContent = "✕";
+        remove.className = "remove";
+        remove.addEventListener("click", function () {
+            shifts.splice(i, 1);
+            saveShifts();
+            showShifts();
+            showWeeks();
+        });
+        item.appendChild(remove);
         shiftList.appendChild(item);
     }
 }

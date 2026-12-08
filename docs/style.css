@@ -189,6 +189,10 @@ button:active {
     background: #1c1c1c;
     border-left: 4px solid #fbbf24;
     border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
     animation: rise 0.4s ease-out;
 }
 
@@ -210,4 +214,15 @@ button:active {
     color: #121212;
     background: #fbbf24;
     border-radius: 10px;
+}
+
+.remove {
+    width: auto;
+    margin: 0;
+    padding: 4px 10px;
+    font-size: 0.9rem;
+    color: #fbbf24;
+    background: transparent;
+    border: 1px solid #fbbf24;
+    border-radius: 8px;
 }
