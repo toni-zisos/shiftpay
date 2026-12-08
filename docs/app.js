@@ -59,6 +59,7 @@ const form = document.getElementById("shift-form");
 const result = document.getElementById("result");
 const shiftList = document.getElementById("shift-list");
 const weekTotal = document.getElementById("week-total");
+const summary = document.getElementById("summary");
 const shifts = JSON.parse(localStorage.getItem("shifts")) || [];
 
 function saveShifts() {
@@ -100,6 +101,7 @@ function mondayOf(date) {
 }
 
 function showWeeks() {
+    const sum = { hours: 0, base: 0, sunday: 0, night: 0, sixth: 0, overwork: 0, overtime: 0 };
     const weeks = {};
     for (const shift of shifts) {
         const monday = mondayOf(shift.date);
@@ -111,6 +113,10 @@ function showWeeks() {
         weeks[key].pay = weeks[key].pay + shift.pay;
         if (!shift.sixth) {
             weeks[key].workHours = weeks[key].workHours + shift.hours;
+        }
+        sum.hours = sum.hours + shift.hours;
+        for (const part in shift.parts) {
+            sum[part] = sum[part] + shift.parts[part];
         }
     }
     weekTotal.textContent = "";
@@ -125,6 +131,8 @@ function showWeeks() {
             overwork = week.workHours - 40;
         }
         const total = week.pay + overwork * week.rate * SURCHARGES.overwork + overtime * week.rate * SURCHARGES.overtime;
+        sum.overwork = sum.overwork + overwork * week.rate * SURCHARGES.overwork;
+        sum.overtime = sum.overtime + overtime * week.rate * SURCHARGES.overtime;
         let text = "Εβδομάδα από " + key + ": " + week.hours.toFixed(2) + " ώρες - " + total.toFixed(2) + " €";
         if (overwork > 0) {
             text = text + " · Υπερεργασία " + overwork.toFixed(2) + " ώρες";
@@ -136,6 +144,16 @@ function showWeeks() {
         item.textContent = text;
         weekTotal.appendChild(item);
     }
+    const grandTotal = sum.base + sum.sunday + sum.night + sum.sixth + sum.overwork + sum.overtime;
+    summary.textContent =
+        "Ώρες: " + sum.hours.toFixed(2) + "\n" +
+        "Βασική αμοιβή: " + sum.base.toFixed(2) + " €\n" +
+        "Κυριακές/αργίες: " + sum.sunday.toFixed(2) + " €\n" +
+        "Νυχτερινά: " + sum.night.toFixed(2) + " €\n" +
+        "Ρεπό: " + sum.sixth.toFixed(2) + " €\n" +
+        "Υπερεργασία: " + sum.overwork.toFixed(2) + " €\n" +
+        "Υπερωρία: " + sum.overtime.toFixed(2) + " €\n" +
+        "Σύνολο: " + grandTotal.toFixed(2) + " €";
 }
 
 document.getElementById("date").addEventListener("change", function (event) {
@@ -217,3 +235,7 @@ form.addEventListener("submit", function (event) {
 
 showShifts();
 showWeeks();
+
+document.getElementById("summary-button").addEventListener("click", function () {
+    summary.hidden = !summary.hidden;
+});

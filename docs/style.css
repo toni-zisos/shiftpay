@@ -226,3 +226,20 @@ button:active {
     border: 1px solid #fbbf24;
     border-radius: 8px;
 }
+
+#summary-button {
+    display: block;
+    max-width: 460px;
+    margin: 16px auto 0;
+}
+
+#summary {
+    max-width: 460px;
+    margin: 12px auto 0;
+    padding: 18px;
+    line-height: 1.8;
+    white-space: pre-line;
+    background: #1c1c1c;
+    border-left: 4px solid #fbbf24;
+    border-radius: 14px;
+}
