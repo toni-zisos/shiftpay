@@ -21,12 +21,21 @@ function nightHours(startMin, endMin) {
     return night / 60;
 }
 
-function shiftPay(startMinm, endMin, rate, legalRate, sunday, sixth, sixthRate) {
+function sundayHours(day, holiday, startMin, endMin) {
+    let hours = 0;
+    if (day === 0 || holiday) {
+        hours = hours + (Math.min(endMin, 24 * 60) - startMin) / 60;
+    }
+    if (day === 6 && endMin > 24 * 60) {
+        hours = hours + (endMin - 24 * 60) / 60;
+    }
+    return hours;
+}
+
+function shiftPay(startMinm, endMin, rate, legalRate, sundayHrs, sixth, sixthRate) {
     const hours = (endMin - startMinm) / 60;
     let pay = hours * rate;
-    if (sunday) {
-        pay = pay + hours * legalRate * SURCHARGES.sunday;
-    }
+    pay = pay + sundayHrs * legalRate * SURCHARGES.sunday;
     pay = pay + nightHours(startMinm, endMin) * legalRate * SURCHARGES.night;
     if (sixth) {
         pay = pay + hours * rate * sixthRate;
@@ -59,7 +68,7 @@ function showShifts() {
     for (let i = 0; i < shifts.length; i++) {
         const item = document.createElement("li");
         const d = new Date(shifts[i].date + "T00:00");
-                item.textContent = DAYS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + ": " + shifts[i].hours.toFixed(2) + " ώρες - " + shifts[i].pay.toFixed(2) + " €";
+        item.textContent = DAYS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + ": " + shifts[i].hours.toFixed(2) + " ώρες - " + shifts[i].pay.toFixed(2) + " €";
         shiftList.appendChild(item);
     }
 }
@@ -117,15 +126,15 @@ form.addEventListener("submit", function (event) {
     const date = document.getElementById("date").value;
     const day = new Date(date + "T00:00").getDay();
     const holiday = document.getElementById("holiday").checked;
-    const sunday = day === 0 || holiday;
+    const sundayHrs = sundayHours(day, holiday, startMin, endMin);
     const sixth = document.getElementById("sixth").checked;
     let dayRate = sixthRate;
-    if (sunday && sector === "1") {
+    if (sundayHrs > 0 && sector === "1") {
         dayRate = 0;
     }
 
     const hours = (endMin - startMin) / 60;
-    const pay = shiftPay(startMin, endMin, rate, legalRate, sunday, sixth, dayRate);
+    const pay = shiftPay(startMin, endMin, rate, legalRate, sundayHrs, sixth, dayRate);
     let text = hours.toFixed(2) + " ώρες - " + pay.toFixed(2) + " €";
     if (rate < legalRate) {
         text = text + " · Προσοχή: παίρνεις λιγότερα από το κατώτατο!";
