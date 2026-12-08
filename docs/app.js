@@ -56,7 +56,12 @@ const form = document.getElementById("shift-form");
 const result = document.getElementById("result");
 const shiftList = document.getElementById("shift-list");
 const weekTotal = document.getElementById("week-total");
-const shifts = [];
+const shifts = JSON.parse(localStorage.getItem("shifts")) || [];
+
+function saveShifts() {
+    localStorage.setItem("shifts", JSON.stringify(shifts));
+}
+
 const DAYS = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"];
 
 function toMinutes(time) {
@@ -191,6 +196,10 @@ form.addEventListener("submit", function (event) {
     result.offsetWidth;
     result.style.animation = "";
     shifts.push({ date: date, hours: hours, pay: pay, sixth: sixth, rate: rate });
+    saveShifts();
     showShifts();
     showWeeks();
 });
+
+showShifts();
+showWeeks();
