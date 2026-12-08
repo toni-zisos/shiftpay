@@ -156,9 +156,31 @@ function showWeeks() {
         "Σύνολο: " + grandTotal.toFixed(2) + " €";
 }
 
+function easterMonday(year) {
+    const a = year % 4;
+    const b = year % 7;
+    const c = year % 19;
+    const d = (19 * c + 15) % 30;
+    const e = (2 * a + 4 * b - d + 34) % 7;
+    const month = Math.floor((d + e + 114) / 31);
+    const day = ((d + e + 114) % 31) + 1;
+    const monday = new Date(year, month - 1, day + 14);
+    return String(monday.getMonth() + 1).padStart(2, "0") + "-" + String(monday.getDate()).padStart(2, "0");
+}
+
+function isHoliday(date) {
+    const monthDay = date.slice(5);
+    const year = Number(date.slice(0, 4));
+    return HOLIDAYS.includes(monthDay) || monthDay === easterMonday(year);
+}
+
 document.getElementById("date").addEventListener("change", function (event) {
     const day = new Date(event.target.value + "T00:00").getDay();
-    document.getElementById("day-name").textContent = DAYS[day];
+    let text = DAYS[day];
+    if (isHoliday(event.target.value)) {
+        text = text + " · Αργία (+75%)";
+    }
+    document.getElementById("day-name").textContent = text;
 });
 
 function addColon(event) {
