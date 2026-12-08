@@ -87,15 +87,35 @@ function showWeeks() {
         const monday = mondayOf(shift.date);
         const key = monday.getDate() + "/" + (monday.getMonth() + 1);
         if (!(key in weeks)) {
-            weeks[key] = { hours: 0, pay: 0 };
+            weeks[key] = { hours: 0, pay: 0, workHours: 0, rate: shift.rate };
         }
         weeks[key].hours = weeks[key].hours + shift.hours;
         weeks[key].pay = weeks[key].pay + shift.pay;
+        if (!shift.sixth) {
+            weeks[key].workHours = weeks[key].workHours + shift.hours;
+        }
     }
     weekTotal.textContent = "";
     for (const key in weeks) {
+        const week = weeks[key];
+        let overwork = 0;
+        let overtime = 0;
+        if (week.workHours > 45) {
+            overwork = 5;
+            overtime = week.workHours - 45;
+        } else if (week.workHours > 40) {
+            overwork = week.workHours - 40;
+        }
+        const total = week.pay + overwork * week.rate * SURCHARGES.overwork + overtime * week.rate * SURCHARGES.overtime;
+        let text = "Εβδομάδα από " + key + ": " + week.hours.toFixed(2) + " ώρες - " + total.toFixed(2) + " €";
+        if (overwork > 0) {
+            text = text + " · Υπερεργασία " + overwork.toFixed(2) + " ώρες";
+        }
+        if (overtime > 0) {
+            text = text + " · Υπερωρία " + overtime.toFixed(2) + " ώρες";
+        }
         const item = document.createElement("p");
-        item.textContent = "Εβδομάδα από " + key + ": " + weeks[key].hours.toFixed(2) + " ώρες - " + weeks[key].pay.toFixed(2) + " €";
+        item.textContent = text;
         weekTotal.appendChild(item);
     }
 }
@@ -170,7 +190,7 @@ form.addEventListener("submit", function (event) {
     result.style.animation = "none";
     result.offsetWidth;
     result.style.animation = "";
-    shifts.push({ date: date, hours: hours, pay: pay, sixth: sixth });
+    shifts.push({ date: date, hours: hours, pay: pay, sixth: sixth, rate: rate });
     showShifts();
     showWeeks();
 });
