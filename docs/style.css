@@ -197,3 +197,17 @@ button:active {
     margin-top: 6px;
     color: #fbbf24;
 }
+
+#week-total {
+    max-width: 460px;
+    margin: 16px auto 0;
+}
+
+#week-total p {
+    margin: 0 0 8px;
+    padding: 14px;
+    font-weight: 800;
+    color: #121212;
+    background: #fbbf24;
+    border-radius: 10px;
+}

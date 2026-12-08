@@ -55,6 +55,7 @@ for (const job in WAGES) {
 const form = document.getElementById("shift-form");
 const result = document.getElementById("result");
 const shiftList = document.getElementById("shift-list");
+const weekTotal = document.getElementById("week-total");
 const shifts = [];
 const DAYS = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"];
 
@@ -70,6 +71,32 @@ function showShifts() {
         const d = new Date(shifts[i].date + "T00:00");
         item.textContent = DAYS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + ": " + shifts[i].hours.toFixed(2) + " ώρες - " + shifts[i].pay.toFixed(2) + " €";
         shiftList.appendChild(item);
+    }
+}
+
+function mondayOf(date) {
+    const d = new Date(date + "T00:00");
+    const back = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() - back);
+    return d;
+}
+
+function showWeeks() {
+    const weeks = {};
+    for (const shift of shifts) {
+        const monday = mondayOf(shift.date);
+        const key = monday.getDate() + "/" + (monday.getMonth() + 1);
+        if (!(key in weeks)) {
+            weeks[key] = { hours: 0, pay: 0 };
+        }
+        weeks[key].hours = weeks[key].hours + shift.hours;
+        weeks[key].pay = weeks[key].pay + shift.pay;
+    }
+    weekTotal.textContent = "";
+    for (const key in weeks) {
+        const item = document.createElement("p");
+        item.textContent = "Εβδομάδα από " + key + ": " + weeks[key].hours.toFixed(2) + " ώρες - " + weeks[key].pay.toFixed(2) + " €";
+        weekTotal.appendChild(item);
     }
 }
 
@@ -145,4 +172,5 @@ form.addEventListener("submit", function (event) {
     result.style.animation = "";
     shifts.push({ date: date, hours: hours, pay: pay, sixth: sixth });
     showShifts();
+    showWeeks();
 });
