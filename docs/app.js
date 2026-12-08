@@ -34,13 +34,16 @@ function sundayHours(day, holiday, startMin, endMin) {
 
 function shiftPay(startMinm, endMin, rate, legalRate, sundayHrs, sixth, sixthRate) {
     const hours = (endMin - startMinm) / 60;
-    let pay = hours * rate;
-    pay = pay + sundayHrs * legalRate * SURCHARGES.sunday;
-    pay = pay + nightHours(startMinm, endMin) * legalRate * SURCHARGES.night;
+    const parts = {
+        base: hours * rate,
+        sunday: sundayHrs * legalRate * SURCHARGES.sunday,
+        night: nightHours(startMinm, endMin) * legalRate * SURCHARGES.night,
+        sixth: 0
+    };
     if (sixth) {
-        pay = pay + hours * rate * sixthRate;
+        parts.sixth = hours * rate * sixthRate;
     }
-    return pay;
+    return parts;
 }
 
 const jobSelect = document.getElementById("job");
@@ -196,7 +199,8 @@ form.addEventListener("submit", function (event) {
     }
 
     const hours = (endMin - startMin) / 60;
-    const pay = shiftPay(startMin, endMin, rate, legalRate, sundayHrs, sixth, dayRate);
+    const parts = shiftPay(startMin, endMin, rate, legalRate, sundayHrs, sixth, dayRate);
+    const pay = parts.base + parts.sunday + parts.night + parts.sixth;
     let text = hours.toFixed(2) + " ώρες - " + pay.toFixed(2) + " €";
     if (rate < legalRate) {
         text = text + " · Προσοχή: παίρνεις λιγότερα από το κατώτατο!";
@@ -205,7 +209,7 @@ form.addEventListener("submit", function (event) {
     result.style.animation = "none";
     result.offsetWidth;
     result.style.animation = "";
-    shifts.push({ date: date, hours: hours, pay: pay, sixth: sixth, rate: rate });
+    shifts.push({ date: date, hours: hours, pay: pay, sixth: sixth, rate: rate, parts: parts });
     saveShifts();
     showShifts();
     showWeeks();
