@@ -268,3 +268,18 @@ button:active {
     max-width: 460px;
     margin: 16px auto 0;
 }
+
+#backup {
+    display: flex;
+    gap: 8px;
+    max-width: 460px;
+    margin: 12px auto 0;
+}
+
+#backup button {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #fbbf24;
+    background: transparent;
+    border: 1px solid #fbbf24;
+}

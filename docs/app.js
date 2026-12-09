@@ -425,3 +425,46 @@ document.getElementById("clear-button").addEventListener("click", function () {
         showWeeks();
     }
 });
+
+document.getElementById("export-button").addEventListener("click", function () {
+    const data = JSON.stringify(shifts, null, 2);
+    const file = new Blob([data], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "shiftpay-" + new Date().toISOString().slice(0, 10) +".json";
+    link.click();
+});
+
+const importFile = document.getElementById("import-file");
+
+document.getElementById("import-button").addEventListener("click", function () {
+    importFile.click();
+});
+
+importFile.addEventListener("change", function () {
+    const file = importFile.files[0];
+    if (!file) {
+        return;
+    }
+    file.text().then(function (text) {
+        try {
+            const data = JSON.parse(text);
+            if (!Array.isArray(data)) {
+                throw new Error("not a list");
+            }
+            if (confirm("Οι βάρδιες σου θα αντικατασταθούν με " + data.length + " βάρδιες από το αρχείο. Συνέχεια;")) {
+                shifts.length = 0;
+                for (const shift of data) {
+                    shifts.push(shift);
+                }
+                cancelEdit();
+                saveShifts();
+                showShifts();
+                showWeeks();
+            }
+        } catch (error) {
+            alert("Αυτό το αρχείο δεν είναι αντίγραφο του ShiftPay.");
+        }
+        importFile.value = "";
+    });
+});
