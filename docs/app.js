@@ -325,3 +325,12 @@ updateFields();
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js");
 }
+
+document.getElementById("clear-button").addEventListener("click", function () {
+    if (confirm("Σίγουρα θέλεις να σβήσεις όλες τις βάρδιες;")) {
+        shifts.length = 0;
+        saveShifts();
+        showShifts();
+        showWeeks();
+    }
+});
