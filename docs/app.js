@@ -61,6 +61,13 @@ const shiftList = document.getElementById("shift-list");
 const weekTotal = document.getElementById("week-total");
 const summary = document.getElementById("summary");
 const shifts = JSON.parse(localStorage.getItem("shifts")) || [];
+const submitButton = document.getElementById("submit-button");
+let editIndex = -1;
+
+function cancelEdit() {
+    editIndex = -1;
+    submitButton.textContent = "Πρόσθεσε βάρδια";
+}
 
 function saveShifts() {
     localStorage.setItem("shifts", JSON.stringify(shifts));
@@ -84,11 +91,32 @@ function showShifts() {
         remove.className = "remove";
         remove.addEventListener("click", function () {
             shifts.splice(i, 1);
+            cancelEdit();
             saveShifts();
             showShifts();
             showWeeks();
         });
-        item.appendChild(remove);
+        const edit = document.createElement("button");
+        edit.textContent = "✎";
+        edit.className = "edit";
+        edit.addEventListener("click", function () {
+            const s = shifts[i];
+            document.getElementById("date").value = s.date;
+            document.getElementById("date").dispatchEvent(new Event("change"));
+            document.getElementById("start").value = s.start || "";
+            document.getElementById("end").value = s.end || "";
+            document.getElementById("break").value = s.breakMin || 0;
+            document.getElementById("holiday").checked = s.holiday || false;
+            document.getElementById("sixth").checked = s.sixth;
+            editIndex = i;
+            submitButton.textContent = "Αποθήκευσε αλλαγές";
+            form.scrollIntoView({ behavior: "smooth" });
+        });
+        const buttons = document.createElement("span");
+        buttons.className = "actions";
+        buttons.appendChild(edit);
+        buttons.appendChild(remove);
+        item.appendChild(buttons);
         shiftList.appendChild(item);
     }
 }
@@ -264,7 +292,24 @@ form.addEventListener("submit", function (event) {
     result.style.animation = "none";
     result.offsetWidth;
     result.style.animation = "";
-    shifts.push({ date: date, hours: hours, pay: pay, sixth: sixth, rate: rate, parts: parts });
+    const shift = {
+        date: date,
+        start: document.getElementById("start").value,
+        end: document.getElementById("end").value,
+        breakMin: breakMin,
+        holiday: holiday,
+        hours: hours,
+        pay: pay,
+        sixth: sixth,
+        rate: rate,
+        parts: parts
+    };
+    if (editIndex >= 0) {
+        shifts[editIndex] = shift;
+        cancelEdit();
+    } else {
+        shifts.push(shift);
+    }
     saveShifts();
     showShifts();
     showWeeks();
@@ -329,6 +374,7 @@ if ("serviceWorker" in navigator) {
 document.getElementById("clear-button").addEventListener("click", function () {
     if (confirm("Σίγουρα θέλεις να σβήσεις όλες τις βάρδιες;")) {
         shifts.length = 0;
+        cancelEdit();
         saveShifts();
         showShifts();
         showWeeks();

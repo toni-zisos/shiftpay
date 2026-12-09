@@ -220,7 +220,8 @@ button:active {
     border-radius: 10px;
 }
 
-.remove {
+.remove,
+.edit {
     width: auto;
     margin: 0;
     padding: 4px 10px;
@@ -255,4 +256,10 @@ button:active {
     color: #f87171;
     background: transparent;
     border: 1px solid #f87171;
+}
+
+.actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
 }
