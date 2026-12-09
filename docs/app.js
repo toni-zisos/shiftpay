@@ -243,8 +243,18 @@ form.addEventListener("submit", function (event) {
         dayRate = 0;
     }
 
-    const hours = (endMin - startMin) / 60;
+    const breakMin = Number(document.getElementById("break").value);
+    const allHours = (endMin - startMin) / 60;
+    const hours = allHours - breakMin / 60;
+    if (hours <= 0) {
+        result.textContent = "Το διάλειμμα δεν μπορεί να είναι όσο ή πιο μεγάλο από τη βάρδια.";
+        return;
+    }
     const parts = shiftPay(startMin, endMin, rate, legalRate, sundayHrs, sixth, dayRate);
+    const factor = hours / allHours;
+    for (const part in parts) {
+        parts[part] = parts[part] * factor;
+    }
     const pay = parts.base + parts.sunday + parts.night + parts.sixth;
     let text = hours.toFixed(2) + " ώρες - " + pay.toFixed(2) + " €";
     if (rate < legalRate) {
@@ -267,7 +277,7 @@ document.getElementById("summary-button").addEventListener("click", function () 
     summary.hidden = !summary.hidden;
 });
 
-const SETTING_FIELDS = ["mode", "amount", "weekly-hours", "sector", "job", "worker", "continuous"];
+const SETTING_FIELDS = ["mode", "amount", "weekly-hours", "sector", "job", "worker", "continuous", "break"];
 
 function saveSettings() {
     const settings = {};
