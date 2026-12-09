@@ -311,3 +311,7 @@ function updateFields() {
 document.getElementById("mode").addEventListener("change", updateFields);
 document.getElementById("sector").addEventListener("change", updateFields);
 updateFields();
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+}
