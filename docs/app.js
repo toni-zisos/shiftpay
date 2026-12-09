@@ -74,6 +74,39 @@ function saveShifts() {
 }
 
 const DAYS = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"];
+const MONTHS = ["Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"];
+const monthFilter = document.getElementById("month-filter");
+
+function fillMonths() {
+    const chosen = monthFilter.value;
+    monthFilter.textContent = "";
+    const all = document.createElement("option");
+    all.value = "";
+    all.textContent = "Όλοι οι μήνες";
+    monthFilter.appendChild(all);
+    const months = [];
+    for (const shift of shifts) {
+        const month = shift.date.slice(0, 7);
+        if (!months.includes(month)) {
+            months.push(month);
+        }
+    }
+    months.sort();
+    for (const month of months) {
+        const option = document.createElement("option");
+        option.value = month;
+        option.textContent = MONTHS[Number(month.slice(5)) - 1] + " " + month.slice(0, 4);
+        monthFilter.appendChild(option);
+    }
+    monthFilter.value = chosen;
+    if (monthFilter.value !== chosen) {
+        monthFilter.value = "";
+    }
+}
+
+function inMonth(shift) {
+    return monthFilter.value === "" || shift.date.startsWith(monthFilter.value);
+}
 
 function toMinutes(time) {
     const parts = time.split(":");
@@ -82,7 +115,11 @@ function toMinutes(time) {
 
 function showShifts() {
     shiftList.textContent = "";
+    fillMonths();
     for (let i = 0; i < shifts.length; i++) {
+        if (!inMonth(shifts[i])) {
+            continue;
+        }
         const item = document.createElement("li");
         const d = new Date(shifts[i].date + "T00:00");
         item.textContent = DAYS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + ": " + shifts[i].hours.toFixed(2) + " ώρες - " + shifts[i].pay.toFixed(2) + " €";
@@ -132,6 +169,9 @@ function showWeeks() {
     const sum = { hours: 0, base: 0, sunday: 0, night: 0, sixth: 0, overwork: 0, overtime: 0 };
     const weeks = {};
     for (const shift of shifts) {
+        if (!inMonth(shift)) {
+            continue;
+        }
         const monday = mondayOf(shift.date);
         const key = monday.getDate() + "/" + (monday.getMonth() + 1);
         if (!(key in weeks)) {
@@ -317,6 +357,11 @@ form.addEventListener("submit", function (event) {
 
 showShifts();
 showWeeks();
+
+monthFilter.addEventListener("change", function () {
+    showShifts();
+    showWeeks();
+});
 
 document.getElementById("summary-button").addEventListener("click", function () {
     summary.hidden = !summary.hidden;
