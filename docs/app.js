@@ -298,3 +298,16 @@ loadSettings();
 for (const id of SETTING_FIELDS) {
     document.getElementById(id).addEventListener("change", saveSettings);
 }
+
+function updateFields() {
+    const mode = document.getElementById("mode").value;
+    const sector = document.getElementById("sector").value;
+    document.getElementById("weekly-field").hidden = mode === "3";
+    document.getElementById("job-field").hidden = sector !== "1";
+    document.getElementById("worker-field").hidden = sector !== "2";
+    document.getElementById("continuous-field").hidden = sector !== "2";
+}
+
+document.getElementById("mode").addEventListener("change", updateFields);
+document.getElementById("sector").addEventListener("change", updateFields);
+updateFields();
