@@ -266,3 +266,35 @@ showWeeks();
 document.getElementById("summary-button").addEventListener("click", function () {
     summary.hidden = !summary.hidden;
 });
+
+const SETTING_FIELDS = ["mode", "amount", "weekly-hours", "sector", "job", "worker", "continuous"];
+
+function saveSettings() {
+    const settings = {};
+    for (const id of SETTING_FIELDS) {
+        const field = document.getElementById(id);
+        if (field.type === "checkbox") {
+            settings[id] = field.checked;
+        } else {
+            settings[id] = field.value;
+        }
+    }
+    localStorage.setItem("settings", JSON.stringify(settings));
+}
+
+function loadSettings() {
+    const settings = JSON.parse(localStorage.getItem("settings")) || {};
+    for (const id in settings) {
+        const field = document.getElementById(id);
+        if (field.type === "checkbox") {
+            field.checked = settings[id];
+        } else {
+            field.value = settings[id];
+        }
+    }
+}
+
+loadSettings();
+for (const id of SETTING_FIELDS) {
+    document.getElementById(id).addEventListener("change", saveSettings);
+}
