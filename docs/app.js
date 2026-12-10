@@ -262,6 +262,33 @@ document.getElementById("date").addEventListener("change", function (event) {
     document.getElementById("day-name").textContent = text;
 });
 
+function toDateText(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function suggestDate() {
+    if (editIndex >= 0) {
+        return;
+    }
+    const now = new Date();
+    const yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayText = toDateText(yesterday);
+    let date = toDateText(now);
+    const last = shifts[shifts.length - 1];
+    if (last && last.end < last.start && now.getHours() < 12) {
+        date = yesterdayText;
+        for (const shift of shifts) {
+            if (shift.date === yesterdayText) {
+                date = toDateText(now);
+            }
+        }
+    }
+    const dateInput = document.getElementById("date");
+    dateInput.value = date;
+    dateInput.dispatchEvent(new Event("change"));
+}
+
 function addColon(event) {
     const digits = event.target.value.replace(/\D/g, "").slice(0, 4);
     if (digits.length > 2) {
@@ -313,7 +340,7 @@ form.addEventListener("submit", function (event) {
     const startSpecial = day === 0 || holiday || isHoliday(date);
     const next = new Date(date + "T00:00");
     next.setDate(next.getDate() + 1);
-    const nextDate = next.getFullYear() + "-" + String(next.getMonth() + 1).padStart(2, "0") + "-" + String(next.getDate()).padStart(2, "0");
+    const nextDate = toDateText(next);
     const nextSpecial = next.getDay() === 0 || isHoliday(nextDate);
     const sundayHrs = sundayHours(startSpecial, nextSpecial, startMin, endMin);
     const sixth = document.getElementById("sixth").checked;
@@ -364,10 +391,18 @@ form.addEventListener("submit", function (event) {
     saveShifts();
     showShifts();
     showWeeks();
+    suggestDate();
 });
 
 showShifts();
 showWeeks();
+suggestDate();
+
+document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") {
+        suggestDate();
+    }
+});
 
 monthFilter.addEventListener("change", function () {
     showShifts();
