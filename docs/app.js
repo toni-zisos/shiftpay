@@ -188,13 +188,17 @@ function showWeeks() {
         }
     }
     weekTotal.textContent = "";
+    let limit = 45;
+    if (document.getElementById("system").value === "6") {
+        limit = 48;
+    }
     for (const key in weeks) {
         const week = weeks[key];
         let overwork = 0;
         let overtime = 0;
-        if (week.workHours > 45) {
-            overwork = 5;
-            overtime = week.workHours - 45;
+        if (week.workHours > limit) {
+            overwork = limit - 40;
+            overtime = week.workHours - limit;
         } else if (week.workHours > 40) {
             overwork = week.workHours - 40;
         }
@@ -367,7 +371,7 @@ document.getElementById("summary-button").addEventListener("click", function () 
     summary.hidden = !summary.hidden;
 });
 
-const SETTING_FIELDS = ["mode", "amount", "weekly-hours", "sector", "job", "worker", "continuous", "break"];
+const SETTING_FIELDS = ["mode", "amount", "weekly-hours", "sector", "job", "worker", "continuous", "break", "system"];
 
 function saveSettings() {
     const settings = {};
@@ -411,6 +415,8 @@ function updateFields() {
 document.getElementById("mode").addEventListener("change", updateFields);
 document.getElementById("sector").addEventListener("change", updateFields);
 updateFields();
+document.getElementById("system").addEventListener("change", showWeeks);
+showWeeks();
 
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js");
@@ -431,7 +437,7 @@ document.getElementById("export-button").addEventListener("click", function () {
     const file = new Blob([data], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(file);
-    link.download = "shiftpay-" + new Date().toISOString().slice(0, 10) +".json";
+    link.download = "shiftpay-" + new Date().toISOString().slice(0, 10) + ".json";
     link.click();
 });
 
