@@ -481,3 +481,21 @@ importFile.addEventListener("change", function () {
         importFile.value = "";
     });
 });
+
+const menu = document.getElementById("menu");
+const menuBackdrop = document.getElementById("menu-backdrop");
+
+function openMenu() {
+    menu.classList.add("open");
+    menuBackdrop.hidden = false;
+}
+
+function closeMenu() {
+
+    menu.classList.remove("open");
+    menuBackdrop.hidden = true;
+}
+
+document.getElementById("menu-button").addEventListener("click", openMenu);
+document.getElementById("menu-close").addEventListener("click", closeMenu);
+menuBackdrop.addEventListener("click", closeMenu);

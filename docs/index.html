@@ -13,10 +13,21 @@
 </head>
 
 <body>
-    <h1>ShiftPay</h1>
+    <header>
+        <h1>ShiftPay</h1>
+        <button type="button" id="menu-button" aria-label="Μενού">☰</button>
+    </header>
+    <div id="menu-backdrop" hidden></div>
+    <aside id="menu">
+        <div class="menu-top">
+            <h2>Μενού</h2>
+            <button type="button" id="menu-close" aria-label="Κλείσιμο">✕</button>
+        </div>
+    </aside>
     <p>Υπολογιστής ωρών και αμοιβής για βάρδιες στην Ελλάδα.</p>
     <p><small>Ενδεικτικός υπολογισμός, όχι νομική ή λογιστική συμβουλή.</small></p>
-    <p><small>Ποσά: ΣΣΕ επισιτισμού και εθνικός κατώτατος από 1/4/2026 · Οι βάρδιες σου μένουν μόνο στη συσκευή σου.</small></p>
+    <p><small>Ποσά: ΣΣΕ επισιτισμού και εθνικός κατώτατος από 1/4/2026 · Οι βάρδιες σου μένουν μόνο στη συσκευή
+            σου.</small></p>
     <form id="shift-form">
         <label>Τρόπος αμοιβής
             <select id="mode">
@@ -26,7 +37,8 @@
             </select>
         </label>
         <label>Ποσό (€) <input type="number" id="amount" step="0.01" min="0" required></label>
-        <label id="weekly-field">Ώρες σύμβασης την εβδομάδα <input type="number" id="weekly-hours" value="40" min="1"></label>
+        <label id="weekly-field">Ώρες σύμβασης την εβδομάδα <input type="number" id="weekly-hours" value="40"
+                min="1"></label>
         <label>Σύστημα εργασίας
             <select id="system">
                 <option value="5">Πενθήμερο</option>
