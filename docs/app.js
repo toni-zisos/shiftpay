@@ -166,7 +166,7 @@ function mondayOf(date) {
 }
 
 function showWeeks() {
-    const sum = { hours: 0, base: 0, sunday: 0, night: 0, sixth: 0, overwork: 0, overtime: 0 };
+    const sum = { hours: 0, base: 0, sunday: 0, night: 0, sixth: 0, overwork: 0, overtime: 0, extra: 0 };
     const weeks = {};
     for (const shift of shifts) {
         if (!inMonth(shift)) {
@@ -192,6 +192,7 @@ function showWeeks() {
     if (document.getElementById("system").value === "6") {
         limit = 48;
     }
+    const contract = Number(document.getElementById("weekly-hours").value);
     for (const key in weeks) {
         const week = weeks[key];
         let overwork = 0;
@@ -202,9 +203,11 @@ function showWeeks() {
         } else if (week.workHours > 40) {
             overwork = week.workHours - 40;
         }
-        const total = week.pay + overwork * week.rate * SURCHARGES.overwork + overtime * week.rate * SURCHARGES.overtime;
+        const extra = Math.max(Math.min(week.workHours, 40) - contract, 0);
+        const total = week.pay + overwork * week.rate * SURCHARGES.overwork + overtime * week.rate * SURCHARGES.overtime + extra * week.rate * SURCHARGES.part_time_extra;
         sum.overwork = sum.overwork + overwork * week.rate * SURCHARGES.overwork;
         sum.overtime = sum.overtime + overtime * week.rate * SURCHARGES.overtime;
+        sum.extra = sum.extra + extra * week.rate * SURCHARGES.part_time_extra;
         let text = "Εβδομάδα από " + key + ": " + week.hours.toFixed(2) + " ώρες - " + total.toFixed(2) + " €";
         if (overwork > 0) {
             text = text + " · Υπερεργασία " + overwork.toFixed(2) + " ώρες";
@@ -212,11 +215,14 @@ function showWeeks() {
         if (overtime > 0) {
             text = text + " · Υπερωρία " + overtime.toFixed(2) + " ώρες";
         }
+        if (extra > 0) {
+            text = text + " · Πρόσθετες " + extra.toFixed(2) + " ώρες";
+        }
         const item = document.createElement("p");
         item.textContent = text;
         weekTotal.appendChild(item);
     }
-    const grandTotal = sum.base + sum.sunday + sum.night + sum.sixth + sum.overwork + sum.overtime;
+    const grandTotal = sum.base + sum.sunday + sum.night + sum.sixth + sum.overwork + sum.overtime + sum.extra;
     summary.textContent =
         "Ώρες: " + sum.hours.toFixed(2) + "\n" +
         "Βασική αμοιβή: " + sum.base.toFixed(2) + " €\n" +
@@ -225,6 +231,7 @@ function showWeeks() {
         "Ρεπό: " + sum.sixth.toFixed(2) + " €\n" +
         "Υπερεργασία: " + sum.overwork.toFixed(2) + " €\n" +
         "Υπερωρία: " + sum.overtime.toFixed(2) + " €\n" +
+        "Πρόσθετες ώρες (+12%): " + sum.extra.toFixed(2) + " €\n" +
         "Σύνολο: " + grandTotal.toFixed(2) + " €";
 }
 
@@ -406,7 +413,6 @@ for (const id of SETTING_FIELDS) {
 function updateFields() {
     const mode = document.getElementById("mode").value;
     const sector = document.getElementById("sector").value;
-    document.getElementById("weekly-field").hidden = mode === "3";
     document.getElementById("job-field").hidden = sector !== "1";
     document.getElementById("worker-field").hidden = sector !== "2";
     document.getElementById("continuous-field").hidden = sector !== "2";
@@ -416,6 +422,7 @@ document.getElementById("mode").addEventListener("change", updateFields);
 document.getElementById("sector").addEventListener("change", updateFields);
 updateFields();
 document.getElementById("system").addEventListener("change", showWeeks);
+document.getElementById("weekly-hours").addEventListener("change", showWeeks);
 showWeeks();
 
 if ("serviceWorker" in navigator) {
