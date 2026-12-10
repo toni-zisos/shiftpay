@@ -289,6 +289,30 @@ function suggestDate() {
     dateInput.dispatchEvent(new Event("change"));
 }
 
+function shiftRange(date, start, end) {
+    const day = new Date(date + "T00:00Z").getTime() / 60000;
+    const startMin = toMinutes(start);
+    let endMin = toMinutes(end);
+    if (endMin < startMin) {
+        endMin = endMin + 24 * 60;
+    }
+    return { from: day + startMin, to: day + endMin };
+}
+
+function findOverlap(date, start, end) {
+    const range = shiftRange(date, start, end);
+    for (let i = 0; i < shifts.length; i++) {
+        if (i === editIndex || !shifts[i].start) {
+        continue;
+    }
+    const other = shiftRange(shifts[i].date, shifts[i].start, shifts[i].end);
+    if (range.from < other.to && other.from < range.to) {
+        return shifts[i];
+    }
+}
+return null;
+}
+
 function addColon(event) {
     const digits = event.target.value.replace(/\D/g, "").slice(0, 4);
     if (digits.length > 2) {
@@ -355,6 +379,14 @@ form.addEventListener("submit", function (event) {
     if (hours <= 0) {
         result.textContent = "Το διάλειμμα δεν μπορεί να είναι όσο ή πιο μεγάλο από τη βάρδια.";
         return;
+    }
+    const clash = findOverlap(date, document.getElementById("start").value, document.getElementById("end").value);
+    if (clash) {
+        const d = new Date(clash.date + "T00:00");
+        const question = "Αυτή η βάρδια πέφτει πάνω στη βάρδια " + DAYS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + " (" + clash.start + "–" + clash.end + "). Να προστεθεί κι αυτή;";
+        if (!confirm(question)) {
+            return;
+        }
     }
     const parts = shiftPay(startMin, endMin, rate, legalRate, sundayHrs, sixth, dayRate);
     const factor = hours / allHours;
