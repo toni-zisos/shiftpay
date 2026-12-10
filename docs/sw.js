@@ -27,8 +27,8 @@ self.addEventListener("fetch", function (event) {
                 });
                 return response;
             })
-            .catch(function() {
-        return caches.match(event.request);
-    })
+            .catch(function () {
+                return caches.match(event.request);
+            })
     );
 });
