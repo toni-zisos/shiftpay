@@ -630,6 +630,7 @@ form::after {
     transform: translateX(20px);
 }
 
-#worker-emoji {
+#worker-emoji,
+#job-emoji {
     display: inline-block;
 }

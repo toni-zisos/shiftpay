@@ -657,3 +657,14 @@ function updateWorkerEmoji() {
 
 document.getElementById("worker").addEventListener("change", updateWorkerEmoji);
 updateWorkerEmoji();
+
+function updateJobEmoji() {
+    const emoji = document.getElementById("job-emoji");
+    emoji.textContent = JOB_EMOJI[jobSelect.value];
+    emoji.style.animation = "none";
+    emoji.offsetWidth;
+    emoji.style.animation = "bounce 0.5s ease";
+}
+
+jobSelect.addEventListener("change", updateJobEmoji);
+updateJobEmoji();
