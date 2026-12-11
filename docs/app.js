@@ -47,11 +47,26 @@ function shiftPay(startMinm, endMin, rate, legalRate, sundayHrs, sixth, sixthRat
 }
 
 const jobSelect = document.getElementById("job");
+const JOB_EMOJI = {
+    "Αρχιμάγειρας": "👨‍🍳",
+    "Μάγειρας Α/Β": "🍳",
+    "Μάγειρας Γ": "🥘",
+    "Μπάρμαν": "🍸",
+    "Βοηθός μπάρμαν": "🧊",
+    "Σερβιτόρος": "🍽️",
+    "Βοηθός σερβιτόρου": "🥤",
+    "Ταμίας": "💶",
+    "Γενικών καθηκόντων": "🧹",
+    "Μπουφετζής": "☕",
+    "Ψήστης / Πιτσαδόρος": "🍕",
+    "Λαντζιέρης": "🧽",
+    "Διανομέας": "🛵",
+};
 
 for (const job in WAGES) {
     const option = document.createElement("option");
     option.value = job;
-    option.textContent = job;
+    option.textContent = JOB_EMOJI[job] + " " + job;
     jobSelect.appendChild(option);
 }
 
