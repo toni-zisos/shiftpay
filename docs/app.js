@@ -908,3 +908,111 @@ calBack.addEventListener("click", function (event) {
 });
 document.getElementById("date").addEventListener("change", showCalValue);
 showCalValue();
+
+function money(value) {
+    return value.toFixed(2).replace(".", ",");
+}
+
+document.getElementById("csv-button").addEventListener("click", function () {
+    const sorted = shifts.slice().sort(function (a, b) {
+        if (a.date < b.date) {
+            return -1;
+        }
+        return 1;
+    });
+
+    let limit = 45;
+    if (document.getElementById("system").value === "6") {
+        limit = 48;
+    }
+    const contract = Number(document.getElementById("weekly-hours").value);
+    const weeks = {};
+    for (const shift of sorted) {
+        const key = toDateText(mondayOf(shift.date));
+        if (!(key in weeks)) {
+            weeks[key] = { workHours: 0, rate: shift.rate, month: shift.date.slice(0, 7) };
+        }
+        if (!shift.sixth) {
+            weeks[key].workHours = weeks[key].workHours + shift.hours;
+        }
+    }
+    const extras = {};
+    for (const key in weeks) {
+        const week = weeks[key];
+        let overwork = 0;
+        let overtime = 0;
+        if (week.workHours > limit) {
+            overwork = limit - 40;
+            overtime = week.workHours - limit;
+        } else if (week.workHours > 40) {
+            overwork = week.workHours - 40;
+        }
+        const extra = Math.max(Math.min(week.workHours, 40) - contract, 0);
+        if (!(week.month in extras)) {
+            extras[week.month] = { overwork: 0, overtime: 0, extra: 0 };
+        }
+        extras[week.month].overwork = extras[week.month].overwork + overwork * week.rate * SURCHARGES.overwork;
+        extras[week.month].overtime = extras[week.month].overtime + overtime * week.rate * SURCHARGES.overtime;
+        extras[week.month].extra = extras[week.month].extra + extra * week.rate * SURCHARGES.part_time_extra;
+    }
+
+    const months = [];
+    for (const shift of sorted) {
+        const month = shift.date.slice(0, 7);
+        if (!months.includes(month)) {
+            months.push(month);
+        }
+    }
+
+    const lines = ["ShiftPay - Αναλυτικά ανά μήνα", ""];
+    for (const month of months) {
+        lines.push(MONTHS[Number(month.slice(5)) - 1] + " " + month.slice(0, 4));
+        lines.push("Ημερομηνία;Μέρα;Έναρξη;Λήξη;Διάλειμμα (λεπτά);Ώρες;Βασική (€);Κυριακή/Αργία (€);Νυχτερινά (€);Ρεπό (€);Σύνολο βάρδιας (€)");
+        const total = { hours: 0, base: 0, sunday: 0, night: 0, sixth: 0, pay: 0 };
+        for (const shift of sorted) {
+            if (shift.date.slice(0, 7) !== month) {
+                continue;
+            }
+            const parts = shift.parts || {};
+            const base = parts.base || 0;
+            const sunday = parts.sunday || 0;
+            const night = parts.night || 0;
+            const sixth = parts.sixth || 0;
+            const d = new Date(shift.date + "T00:00");
+            const row = [
+                d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear(),
+                DAYS[d.getDay()],
+                shift.start || "",
+                shift.end || "",
+                shift.breakMin || 0,
+                money(shift.hours),
+                money(base),
+                money(sunday),
+                money(night),
+                money(sixth),
+                money(shift.pay)
+            ];
+            lines.push(row.join(";"));
+            total.hours = total.hours + shift.hours;
+            total.base = total.base + base;
+            total.sunday = total.sunday + sunday;
+            total.night = total.night + night;
+            total.sixth = total.sixth + sixth;
+            total.pay = total.pay + shift.pay;
+        }
+        const extra = extras[month] || { overwork: 0, overtime: 0, extra: 0 };
+        const monthTotal = total.pay + extra.overwork + extra.overtime + extra.extra;
+        lines.push(";;;;Σύνολο βαρδιών;" + money(total.hours) + ";" + money(total.base) + ";" + money(total.sunday) + ";" + money(total.night) + ";" + money(total.sixth) + ";" + money(total.pay));
+        lines.push(";;;;Υπερεργασία;;;;;;" + money(extra.overwork));
+        lines.push(";;;;Υπερωρία;;;;;;" + money(extra.overtime));
+        lines.push(";;;;Πρόσθετες ώρες (+12%);;;;;;" + money(extra.extra));
+        lines.push(";;;;ΣΥΝΟΛΟ ΜΗΝΑ;;;;;;" + money(monthTotal));
+        lines.push("");
+    }
+
+    const file = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "shiftpay-analytika-" + toDateText(new Date()) + ".csv";
+    link.click();
+});

@@ -1076,6 +1076,7 @@ form::after {
     font-weight: 800;
     color: #fbbf24;
 }
+
 #week-total .week {
     margin-bottom: 10px;
     padding: 14px;
@@ -1139,4 +1140,12 @@ form::after {
     margin-top: 6px;
     font-size: 0.78rem;
     color: #fbbf24;
+}
+
+#csv-button {
+    margin-top: 8px;
+    font-size: 0.95rem;
+    color: #fbbf24;
+    background: transparent;
+    border: 1px solid #fbbf24;
 }
