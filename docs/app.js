@@ -589,3 +589,41 @@ document.getElementById("ios-tip-close").addEventListener("click", function () {
     iosTip.hidden = true;
     localStorage.setItem("iosTipClosed", "yes");
 });
+
+function movePill(group) {
+    const pill = group.querySelector(".pill");
+    const on = group.querySelector("button.on");
+    if (pill && on) {
+        pill.style.left = on.offsetLeft + "px";
+        pill.style.width = on.offsetWidth + "px";
+    }
+}
+
+function syncChoices() {
+    for (const group of document.querySelectorAll("[data-for]")) {
+        const select = document.getElementById(group.dataset.for);
+        for (const button of group.querySelectorAll("button")) {
+            button.classList.toggle("on", button.dataset.value === select.value);
+        }
+        movePill(group);
+    }
+}
+
+for (const group of document.querySelectorAll("[data-for]")) {
+    const select = document.getElementById(group.dataset.for);
+    if (group.classList.contains("seg")) {
+        const pill = document.createElement("span");
+        pill.className = "pill";
+        group.prepend(pill);
+    }
+    for (const button of group.querySelectorAll("button")) {
+        button.addEventListener("click", function () {
+            select.value = button.dataset.value;
+            select.dispatchEvent(new Event("change"));
+            syncChoices();
+        });
+    }
+}
+
+syncChoices();
+window.addEventListener("resize", syncChoices);

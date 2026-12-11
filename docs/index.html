@@ -24,38 +24,56 @@
             <button type="button" id="menu-close" aria-label="Κλείσιμο">✕</button>
         </div>
         <h3>⚙️ Ρυθμίσεις</h3>
-        <label>Τρόπος αμοιβής
-            <select id="mode">
+        <label>💶 Τρόπος αμοιβής
+            <select id="mode" hidden>
                 <option value="1">Μηνιαίος μισθός</option>
                 <option value="2">Ημερομίσθιο</option>
                 <option value="3" selected>Ωρομίσθιο</option>
             </select>
+            <div class="seg" data-for="mode">
+                <button type="button" data-value="1">Μισθός</button>
+                <button type="button" data-value="2">Ημερομίσθιο</button>
+                <button type="button" data-value="3">Ωρομίσθιο</button>
+            </div>
         </label>
-        <label>Ποσό (€) <input type="number" id="amount" step="0.01" min="0" required></label>
-        <label id="weekly-field">Ώρες σύμβασης την εβδομάδα <input type="number" id="weekly-hours" value="40"
-                min="1"></label>
-        <label>Σύστημα εργασίας
-            <select id="system">
-                <option value="5">Πενθήμερο</option>
-                <option value="6">Εξαήμερο</option>
-            </select>
-        </label>
-
-        <label>Κλάδος
-            <select id="sector">
+        <label class="money">💰 Ποσό <input type="number" id="amount" step="0.01" min="0"
+                required><span>€</span></label>
+        <div class="row">
+            <label id="weekly-field"> ⏳ Ώρες σύμβασης <input type="number" id="weekly-hours" value="40" min="1"></label>
+            <label>📆 Σύστημα
+                <select id="system" hidden>
+                    <option value="5">Πενθήμερο</option>
+                    <option value="6">Εξαήμερο</option>
+                </select>
+                <div class="seg" data-for="system">
+                    <button type="button" data-value="5">5ήμερο</button>
+                    <button type="button" data-value="6">6ήμερο</button>
+                </div>
+            </label>
+        </div>
+        <label>🏢 Κλάδος
+            <select id="sector" hidden>
                 <option value="1">Επισιτισμός (ΣΣΕ)</option>
                 <option value="2">Χωρίς ΣΣΕ (εθνικός κατώτατος)</option>
             </select>
+            <div class="cards" data-for="sector"> <button type="button" data-value="1"><b>🍽️</b>Επισιτισμός<small>με
+                        ΣΣΕ</small></button>
+                <button type="button" data-value="2"><b>🧾</b>Χωρίς ΣΣΕ<small>εθνικός κατώτατος</small></button>
+            </div>
         </label>
-        <label id="job-field">Ειδικότητα <select id="job"></select></label>
-        <label id="worker-field">Θέση
-            <select id="worker">
+        <label id="job-field">👨‍🍳 Ειδικότητα <select id="job"></select></label>
+        <label id="worker-field">👷 Θέση
+            <select id="worker" hidden>
                 <option value="1">Υπάλληλος</option>
                 <option value="2">Εργάτης</option>
             </select>
+            <div class="seg" data-for="worker">
+                <button type="button" data-value="1">Υπάλληλος</button>
+                <button type="button" data-value="2">Εργάτης</button>
+            </div>
         </label>
-        <label id="continuous-field"><input type="checkbox" id="continuous"> Επιχείρηση συνεχούς λειτουργίας με
-            βάρδιες</label>
+        <label id="continuous-field" class="switch">🔁 Επιχείρηση συνεχούς λειτουργίας με βάρδιες
+            <input type="checkbox" id="continuous"><i></i></label>
         <h3>📋 Βάρδιες</h3>
         <button type="button" id="clear-button">🗑️ Σβήσε όλες τις βάρδιες</button>
         <div id="backup">
