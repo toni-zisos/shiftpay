@@ -576,3 +576,16 @@ menuBackdrop.addEventListener("click", closeMenu);
 if (!document.getElementById("amount").value) {
     openMenu();
 }
+
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const isInstalled = navigator.standalone === true;
+const iosTip = document.getElementById("ios-tip");
+
+if (isIOS && !isInstalled && localStorage.getItem("iosTipClosed") !== "yes") {
+    iosTip.hidden = false;
+}
+
+document.getElementById("ios-tip-close").addEventListener("click", function () {
+    iosTip.hidden = true;
+    localStorage.setItem("iosTipClosed", "yes");
+});
