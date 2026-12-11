@@ -642,3 +642,18 @@ for (const group of document.querySelectorAll("[data-for]")) {
 
 syncChoices();
 window.addEventListener("resize", syncChoices);
+
+function updateWorkerEmoji() {
+    const emoji = document.getElementById("worker-emoji");
+    if (document.getElementById("worker").value === "2") {
+        emoji.textContent = "👷";
+    } else {
+        emoji.textContent = "💼";
+    }
+    emoji.style.animation = "none";
+    emoji.offsetWidth;
+    emoji.style.animation = "bounce 0.5s ease";
+}
+
+document.getElementById("worker").addEventListener("change", updateWorkerEmoji);
+updateWorkerEmoji();

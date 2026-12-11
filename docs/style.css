@@ -629,3 +629,7 @@ form::after {
 .switch input:checked+i::after {
     transform: translateX(20px);
 }
+
+#worker-emoji {
+    display: inline-block;
+}
