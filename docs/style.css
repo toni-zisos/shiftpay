@@ -357,3 +357,13 @@ header h1 {
 #menu p {
     color: #a3a3a3;
 }
+
+.row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+.row label {
+    flex: 1;
+}
