@@ -721,18 +721,43 @@ document.getElementById("next-week").addEventListener("click", function () {
     moveWeek(7);
 });
 drawStrip();
-
+const SEASONS = [
+    ["❄️", "linear-gradient(135deg, #1e3a5f, #0f1f33)"],
+    ["💘", "linear-gradient(135deg, #5b1f3a, #2a1020)"],
+    ["🌱", "linear-gradient(135deg, #1f4d2e, #10261a)"],
+    ["🌸", "linear-gradient(135deg, #5b2a4d, #2a1424)"],
+    ["🌼", "linear-gradient(135deg, #4d4a1f, #26240f)"],
+    ["🍉", "linear-gradient(135deg, #5f2a2a, #2a1414)"],
+    ["☀️", "linear-gradient(135deg, #6b4a0f, #33230a)"],
+    ["🏖️", "linear-gradient(135deg, #0f4d5f, #0a2630)"],
+    ["🍇", "linear-gradient(135deg, #3d1f5b, #1f1030)"],
+    ["🍂", "linear-gradient(135deg, #6b3410, #331a08)"],
+    ["🌧️", "linear-gradient(135deg, #2e3640, #171b20)"],
+    ["🎄", "linear-gradient(135deg, #1f4d2a, #4d1414)"],
+];
 const calBack = document.getElementById("cal-back");
 let calView = new Date();
 
-function drawCalendar() {
+function drawCalendar(slide) {
     const dateInput = document.getElementById("date");
     const grid = document.getElementById("cal-grid");
     const year = calView.getFullYear();
     const month = calView.getMonth();
     const today = toDateText(new Date());
     document.getElementById("cal-title").textContent = MONTHS[month] + " " + year;
+    const season = SEASONS[month];
+    const emoji = document.getElementById("cal-emoji");
+    emoji.textContent = season[0];
+    emoji.style.animation = "none";
+    emoji.offsetWidth;
+    emoji.style.animation = "";
+    document.querySelector(".cal-head").style.background = season[1];
     grid.textContent = "";
+    grid.classList.remove("slide-left", "slide-right");
+    grid.offsetWidth;
+    if (slide) {
+        grid.classList.add(slide);
+    }
     for (const name of ["ΔΕ", "ΤΡ", "ΤΕ", "ΠΕ", "ΠΑ", "ΣΑ", "ΚΥ"]) {
         const cell = document.createElement("span");
         cell.className = "weekday";
@@ -750,6 +775,7 @@ function drawCalendar() {
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = n;
+        button.style.setProperty("--i", n);
         button.classList.toggle("special", day.getDay() === 0 || isHoliday(text));
         button.classList.toggle("today", text === today);
         button.classList.toggle("selected", text === dateInput.value);
@@ -761,7 +787,8 @@ function drawCalendar() {
         button.addEventListener("click", function () {
             dateInput.value = text;
             dateInput.dispatchEvent(new Event("change"));
-            calBack.hidden = true;
+            button.classList.add("picked");
+            setTimeout(closeCalendar, 250);
         });
         grid.appendChild(button);
     }
@@ -779,6 +806,14 @@ function openCalendar() {
     calBack.hidden = false;
 }
 
+function closeCalendar() {
+    calBack.classList.add("closing");
+    setTimeout(function () {
+        calBack.hidden = true;
+        calBack.classList.remove("closing");
+    }, 200);
+}
+
 function showCalValue() {
     const value = document.getElementById("date").value;
     const day = new Date(value + "T00:00");
@@ -788,21 +823,21 @@ function showCalValue() {
 document.getElementById("cal-open").addEventListener("click", openCalendar);
 document.getElementById("cal-prev").addEventListener("click", function () {
     calView.setMonth(calView.getMonth() - 1);
-    drawCalendar();
+    drawCalendar("slide-right");
 });
 document.getElementById("cal-next").addEventListener("click", function () {
     calView.setMonth(calView.getMonth() + 1);
-    drawCalendar();
+    drawCalendar("slide-left");
 });
 document.getElementById("cal-today").addEventListener("click", function () {
     const dateInput = document.getElementById("date");
     dateInput.value = toDateText(new Date());
     dateInput.dispatchEvent(new Event("change"));
-    calBack.hidden = true;
+    closeCalendar();
 });
 calBack.addEventListener("click", function (event) {
     if (event.target === calBack) {
-        calBack.hidden = true;
+        closeCalendar();
     }
 });
 document.getElementById("date").addEventListener("change", showCalValue);
