@@ -100,7 +100,11 @@
             <button type="button" id="next-week" aria-label="Επόμενη εβδομάδα">›</button>
         </div>
         <div id="week-strip"></div>
-        <label>📅 Ημερομηνία έναρξης <input type="date" id="date" required> <span id="day-name"></span></label>
+        <label>📅 Ημερομηνία έναρξης
+            <input type="date" id="date" hidden>
+            <button type="button" id="cal-open"><span id="cal-value"></span><span>📅</span></button>
+            <span id="day-name"></span>
+        </label>
         <div class="row">
             <label>🕐 Έναρξη <input type="text" id="start" inputmode="numeric" maxlength="5" placeholder="18:30"
                     pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Γράψε ώρα σαν 18:30" required></label>
@@ -124,6 +128,20 @@
     <button type="button" id="summary-button">📊 Σύνολο</button>
     <div id="summary" hidden></div>
 
+    <div id="cal-back" hidden>
+        <div class="cal">
+            <div class="cal-head">
+                <button type="button" id="cal-prev" aria-label="Προηγούμενος μήνας">‹</button>
+                <b id="cal-title"></b>
+                <button type="button" id="cal-next" aria-label="Επόμενος μήνας">›</button>
+            </div>
+            <div id="cal-grid"></div>
+            <div class="cal-foot">
+                <button type="button" id="cal-today">Σήμερα</button>
+                <span>• = βάρδια · κίτρινο = Κυριακή/αργία</span>
+            </div>
+        </div>
+    </div>
     <script src="settings.js"></script>
     <script src="app.js"></script>
 </body>

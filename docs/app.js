@@ -721,3 +721,89 @@ document.getElementById("next-week").addEventListener("click", function () {
     moveWeek(7);
 });
 drawStrip();
+
+const calBack = document.getElementById("cal-back");
+let calView = new Date();
+
+function drawCalendar() {
+    const dateInput = document.getElementById("date");
+    const grid = document.getElementById("cal-grid");
+    const year = calView.getFullYear();
+    const month = calView.getMonth();
+    const today = toDateText(new Date());
+    document.getElementById("cal-title").textContent = MONTHS[month] + " " + year;
+    grid.textContent = "";
+    for (const name of ["ΔΕ", "ΤΡ", "ΤΕ", "ΠΕ", "ΠΑ", "ΣΑ", "ΚΥ"]) {
+        const cell = document.createElement("span");
+        cell.className = "weekday";
+        cell.textContent = name;
+        grid.appendChild(cell);
+    }
+    const empty = (new Date(year, month, 1).getDay() + 6) % 7;
+    for (let i = 0; i < empty; i++) {
+        grid.appendChild(document.createElement("span"));
+    }
+    const days = new Date(year, month + 1, 0).getDate();
+    for (let n = 1; n <= days; n++) {
+        const day = new Date(year, month, n);
+        const text = toDateText(day);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = n;
+        button.classList.toggle("special", day.getDay() === 0 || isHoliday(text));
+        button.classList.toggle("today", text === today);
+        button.classList.toggle("selected", text === dateInput.value);
+        for (const shift of shifts) {
+            if (shift.date === text) {
+                button.classList.add("has-shift");
+            }
+        }
+        button.addEventListener("click", function () {
+            dateInput.value = text;
+            dateInput.dispatchEvent(new Event("change"));
+            calBack.hidden = true;
+        });
+        grid.appendChild(button);
+    }
+}
+
+function openCalendar() {
+    const value = document.getElementById("date").value;
+    if (value) {
+        calView = new Date(value + "T00:00");
+    } else {
+        calView = new Date();
+    }
+    calView.setDate(1);
+    drawCalendar();
+    calBack.hidden = false;
+}
+
+function showCalValue() {
+    const value = document.getElementById("date").value;
+    const day = new Date(value + "T00:00");
+    document.getElementById("cal-value").textContent = day.getDate() + "/" + (day.getMonth() + 1) + "/" + day.getFullYear();
+}
+
+document.getElementById("cal-open").addEventListener("click", openCalendar);
+document.getElementById("cal-prev").addEventListener("click", function () {
+    calView.setMonth(calView.getMonth() - 1);
+    drawCalendar();
+});
+document.getElementById("cal-next").addEventListener("click", function () {
+    calView.setMonth(calView.getMonth() + 1);
+    drawCalendar();
+});
+document.getElementById("cal-today").addEventListener("click", function () {
+    const dateInput = document.getElementById("date");
+    dateInput.value = toDateText(new Date());
+    dateInput.dispatchEvent(new Event("change"));
+    calBack.hidden = true;
+});
+calBack.addEventListener("click", function (event) {
+    if (event.target === calBack) {
+        calBack.hidden = true;
+    }
+});
+document.getElementById("date").addEventListener("change", showCalValue);
+showCalValue();
