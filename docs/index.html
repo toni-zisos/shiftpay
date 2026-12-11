@@ -94,7 +94,12 @@
 
     <form id="shift-form">
 
-
+        <div class="strip-nav">
+            <button type="button" id="prev-week" aria-label="Προηγούμενη εβδομάδα">‹</button>
+            <span id="strip-month"></span>
+            <button type="button" id="next-week" aria-label="Επόμενη εβδομάδα">›</button>
+        </div>
+        <div id="week-strip"></div>
         <label>📅 Ημερομηνία έναρξης <input type="date" id="date" required> <span id="day-name"></span></label>
         <div class="row">
             <label>🕐 Έναρξη <input type="text" id="start" inputmode="numeric" maxlength="5" placeholder="18:30"

@@ -171,6 +171,7 @@ function showShifts() {
         item.appendChild(buttons);
         shiftList.appendChild(item);
     }
+    drawStrip();
 }
 
 function mondayOf(date) {
@@ -668,3 +669,55 @@ function updateJobEmoji() {
 
 jobSelect.addEventListener("change", updateJobEmoji);
 updateJobEmoji();
+
+function drawStrip() {
+    const dateInput = document.getElementById("date");
+    if (!dateInput.value) {
+        return;
+    }
+    const STRIP_DAYS = ["ΚΥΡ", "ΔΕΥ", "ΤΡΙ", "ΤΕΤ", "ΠΕΜ", "ΠΑΡ", "ΣΑΒ"];
+    const strip = document.getElementById("week-strip");
+    const monday = mondayOf(dateInput.value);
+    const today = toDateText(new Date());
+    strip.textContent = "";
+    for (let i = 0; i < 7; i++) {
+        const day = new Date(monday);
+        day.setDate(monday.getDate() + i);
+        const text = toDateText(day);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.innerHTML = "<small>" + STRIP_DAYS[day.getDay()] + "</small><b>" + day.getDate() + "</b>";
+        button.classList.toggle("today", text === today);
+        button.classList.toggle("selected", text === dateInput.value);
+        button.classList.toggle("special", day.getDay() === 0 || isHoliday(text));
+        for (const shift of shifts) {
+            if (shift.date === text) {
+                button.classList.add("has-shift");
+            }
+        }
+        button.addEventListener("click", function () {
+            dateInput.value = text;
+            dateInput.dispatchEvent(new Event("change"));
+        });
+        strip.appendChild(button);
+    }
+    const chosen = new Date(dateInput.value + "T00:00");
+    document.getElementById("strip-month").textContent = MONTHS[chosen.getMonth()] + " " + chosen.getFullYear();
+}
+
+function moveWeek(days) {
+    const dateInput = document.getElementById("date");
+    const day = new Date(dateInput.value + "T00:00");
+    day.setDate(day.getDate() + days);
+    dateInput.value = toDateText(day);
+    dateInput.dispatchEvent(new Event("change"));
+}
+
+document.getElementById("date").addEventListener("change", drawStrip);
+document.getElementById("prev-week").addEventListener("click", function () {
+    moveWeek(-7);
+});
+document.getElementById("next-week").addEventListener("click", function () {
+    moveWeek(7);
+});
+drawStrip();
