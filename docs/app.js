@@ -89,6 +89,7 @@ function saveShifts() {
 }
 
 const DAYS = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"];
+const SHORT_DAYS = ["ΚΥΡ", "ΔΕΥ", "ΤΡΙ", "ΤΕΤ", "ΠΕΜ", "ΠΑΡ", "ΣΑΒ"];
 const MONTHS = ["Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"];
 const monthFilter = document.getElementById("month-filter");
 
@@ -127,7 +128,12 @@ function toMinutes(time) {
     const parts = time.split(":");
     return Number(parts[0]) * 60 + Number(parts[1]);
 }
-
+function addTag(parent, text, kind) {
+    const tag = document.createElement("span");
+    tag.className = "tag " + kind;
+    tag.textContent = text;
+    parent.appendChild(tag);
+}
 function showShifts() {
     shiftList.textContent = "";
     fillMonths();
@@ -136,8 +142,37 @@ function showShifts() {
             continue;
         }
         const item = document.createElement("li");
-        const d = new Date(shifts[i].date + "T00:00");
-        item.textContent = DAYS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + ": " + shifts[i].hours.toFixed(2) + " ώρες - " + shifts[i].pay.toFixed(2) + " €";
+        const s = shifts[i];
+        const parts = s.parts || {};
+        const d = new Date(s.date + "T00:00");
+        const day = document.createElement("div");
+        day.className = "day";
+        day.innerHTML = "<small>" + SHORT_DAYS[d.getDay()] + "</small><b>" + d.getDate() + "</b>";
+        const info = document.createElement("div");
+        info.className = "info";
+        const time = document.createElement("div");
+        time.className = "time";
+        time.textContent = (s.start || "") + " – " + (s.end || "");
+        const tags = document.createElement("div");
+        tags.className = "tags";
+        tags.textContent = s.hours.toFixed(2) + " ώρες";
+        if (parts.night > 0) {
+            addTag(tags, "🌙 Νύχτα", "night");
+        }
+        if (parts.sunday > 0) {
+            addTag(tags, "☀️ Κυριακή/Αργία", "sunday");
+        }
+        if (s.sixth) {
+            addTag(tags, "⭐ Ρεπό", "sixth");
+        }
+        info.appendChild(time);
+        info.appendChild(tags);
+        const amount = document.createElement("div");
+        amount.className = "amount";
+        amount.textContent = s.pay.toFixed(2) + " €";
+        item.appendChild(day);
+        item.appendChild(info);
+        item.appendChild(amount);
         const remove = document.createElement("button");
         remove.textContent = "✕";
         remove.className = "remove";
