@@ -174,7 +174,10 @@ button:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    * {
+
+    *,
+    *::before,
+    *::after {
         animation: none !important;
         transition: none !important;
     }
@@ -389,4 +392,74 @@ header h1 {
     color: #fbbf24;
     background: transparent;
     border: 1px solid #333333;
+}
+
+@property --angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@keyframes spin {
+    to {
+        --angle: 360deg;
+    }
+}
+
+form {
+    position: relative;
+    isolation: isolate;
+    border-left: none;
+    box-shadow: 0 0 30px rgba(251, 191, 36, 0.12);
+}
+
+form::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    border-radius: 16px;
+    background: conic-gradient(from var(--angle), #333333 0deg, #333333 240deg, #fbbf24 320deg, #fff3c4 345deg, #333333 360deg);
+    animation: spin 4s linear infinite;
+}
+
+form::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 14px;
+    background: #1c1c1c;
+}
+
+#submit-button {
+    position: relative;
+    overflow: hidden;
+}
+
+#submit-button::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    animation: sweep 3s ease-in-out infinite;
+}
+
+@keyframes sweep {
+
+    0%,
+    60% {
+        left: -60%;
+    }
+
+    100% {
+        left: 130%;
+    }
+}
+
+#submit-button:active {
+    transform: scale(0.97);
 }
