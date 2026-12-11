@@ -303,14 +303,14 @@ function findOverlap(date, start, end) {
     const range = shiftRange(date, start, end);
     for (let i = 0; i < shifts.length; i++) {
         if (i === editIndex || !shifts[i].start) {
-        continue;
+            continue;
+        }
+        const other = shiftRange(shifts[i].date, shifts[i].start, shifts[i].end);
+        if (range.from < other.to && other.from < range.to) {
+            return shifts[i];
+        }
     }
-    const other = shiftRange(shifts[i].date, shifts[i].start, shifts[i].end);
-    if (range.from < other.to && other.from < range.to) {
-        return shifts[i];
-    }
-}
-return null;
+    return null;
 }
 
 function addColon(event) {
@@ -330,6 +330,12 @@ form.addEventListener("submit", function (event) {
 
     const mode = document.getElementById("mode").value;
     const amount = Number(document.getElementById("amount").value);
+    if (!amount) {
+        openMenu();
+        document.getElementById("amount").focus();
+        result.textContent = "Βάλε πρώτα το ποσό σου στο μενού ☰ (Ρυθμίσεις).";
+        return;
+    }
     const weeklyHours = Number(document.getElementById("weekly-hours").value);
     const rate = hourlyRate(mode, amount, weeklyHours);
 
@@ -566,3 +572,7 @@ function closeMenu() {
 document.getElementById("menu-button").addEventListener("click", openMenu);
 document.getElementById("menu-close").addEventListener("click", closeMenu);
 menuBackdrop.addEventListener("click", closeMenu);
+
+if (!document.getElementById("amount").value) {
+    openMenu();
+}

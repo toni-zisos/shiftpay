@@ -23,12 +23,7 @@
             <h2>Μενού</h2>
             <button type="button" id="menu-close" aria-label="Κλείσιμο">✕</button>
         </div>
-    </aside>
-    <p>Υπολογιστής ωρών και αμοιβής για βάρδιες στην Ελλάδα.</p>
-    <p><small>Ενδεικτικός υπολογισμός, όχι νομική ή λογιστική συμβουλή.</small></p>
-    <p><small>Ποσά: ΣΣΕ επισιτισμού και εθνικός κατώτατος από 1/4/2026 · Οι βάρδιες σου μένουν μόνο στη συσκευή
-            σου.</small></p>
-    <form id="shift-form">
+        <h3>Ρυθμίσεις</h3>
         <label>Τρόπος αμοιβής
             <select id="mode">
                 <option value="1">Μηνιαίος μισθός</option>
@@ -61,6 +56,21 @@
         </label>
         <label id="continuous-field"><input type="checkbox" id="continuous"> Επιχείρηση συνεχούς λειτουργίας με
             βάρδιες</label>
+        <h3>Βάρδιες</h3>
+        <button type="button" id="clear-button">Σβήσε όλες τις βάρδιες</button>
+        <div id="backup">
+            <button type="button" id="export-button">Αποθήκευσε αντίγραφο</button>
+            <button type="button" id="import-button">Φόρτωσε αντίγραφο</button>
+            <input type="file" id="import-file" accept=".json" hidden>
+        </div>
+        <p><small>Ενδεικτικός υπολογισμός, όχι νομική ή λογιστική συμβουλή.</small></p>
+        <p><small>Ποσά: ΣΣΕ επισιτισμού και εθνικός κατώτατος από 1/4/2026 · Οι βάρδιες σου μένουν μόνο στη συσκευή
+                σου.</small></p>
+    </aside>
+    <p>Υπολογιστής ωρών και αμοιβής για βάρδιες στην Ελλάδα.</p>
+
+    <form id="shift-form">
+
 
         <label>Ημερομηνία έναρξης <input type="date" id="date" required> <span id="day-name"></span></label>
         <label>Έναρξη <input type="text" id="start" inputmode="numeric" maxlength="5" placeholder="18:30"
@@ -81,12 +91,7 @@
     <div id="week-total"></div>
     <button type="button" id="summary-button">Σύνολο</button>
     <div id="summary" hidden></div>
-    <button type="button" id="clear-button">Σβήσε όλες τις βάρδιες</button>
-    <div id="backup">
-        <button type="button" id="export-button">Αποθήκευσε αντίγραφο</button>
-        <button type="button" id="import-button">Φόρτωσε αντίγραφο</button>
-        <input type="file" id="import-file" accept=".json" hidden>
-    </div>
+
     <script src="settings.js"></script>
     <script src="app.js"></script>
 </body>
