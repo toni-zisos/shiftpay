@@ -66,7 +66,7 @@ let editIndex = -1;
 
 function cancelEdit() {
     editIndex = -1;
-    submitButton.textContent = "Πρόσθεσε βάρδια";
+    submitButton.textContent = "➕ Πρόσθεσε βάρδια";
 }
 
 function saveShifts() {
@@ -146,7 +146,7 @@ function showShifts() {
             document.getElementById("holiday").checked = s.holiday || false;
             document.getElementById("sixth").checked = s.sixth;
             editIndex = i;
-            submitButton.textContent = "Αποθήκευσε αλλαγές";
+            submitButton.textContent = "✏️ Αποθήκευσε αλλαγές";
             form.scrollIntoView({ behavior: "smooth" });
         });
         const buttons = document.createElement("span");
