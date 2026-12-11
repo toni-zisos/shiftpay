@@ -259,22 +259,53 @@ function showWeeks() {
         sum.overwork = sum.overwork + overwork * week.rate * SURCHARGES.overwork;
         sum.overtime = sum.overtime + overtime * week.rate * SURCHARGES.overtime;
         sum.extra = sum.extra + extra * week.rate * SURCHARGES.part_time_extra;
-        let text = "Εβδομάδα από " + key + ": " + week.hours.toFixed(2) + " ώρες - " + total.toFixed(2) + " €";
-        if (overwork > 0) {
-            text = text + " · Υπερεργασία " + overwork.toFixed(2) + " ώρες";
-        }
+        const card = document.createElement("div");
+        card.className = "week";
+        const top = document.createElement("div");
+        top.className = "week-top";
+        const title = document.createElement("span");
+        title.textContent = "📅 Εβδομάδα " + key;
+        const money = document.createElement("span");
+        money.textContent = total.toFixed(2) + " €";
+        top.appendChild(title);
+        top.appendChild(money);
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        const fill = document.createElement("i");
+        fill.style.width = Math.min(week.workHours / 40, 1) * 100 + "%";
         if (overtime > 0) {
-            text = text + " · Υπερωρία " + overtime.toFixed(2) + " ώρες";
+            fill.className = "overtime";
+        } else if (overwork > 0) {
+            fill.className = "overwork";
         }
+        bar.appendChild(fill);
+        let status = (40 - week.workHours).toFixed(2) + " ώρες ως την υπερεργασία";
+        if (overtime > 0) {
+            status = "Υπερεργασία " + overwork.toFixed(2) + " · Υπερωρία " + overtime.toFixed(2) + " ώρες";
+        } else if (overwork > 0) {
+            status = "Υπερεργασία " + overwork.toFixed(2) + " ώρες";
+        }
+        const label = document.createElement("div");
+        label.className = "week-label";
+        label.textContent = week.hours.toFixed(2) + " ώρες · " + status;
+        card.appendChild(top);
+        card.appendChild(bar);
+        card.appendChild(label);
         if (extra > 0) {
-            text = text + " · Πρόσθετες " + extra.toFixed(2) + " ώρες";
+            const note = document.createElement("div");
+            note.className = "week-extra";
+            note.textContent = "➕ Πρόσθετες " + extra.toFixed(2) + " ώρες (+12%)";
+            card.appendChild(note);
         }
-        const item = document.createElement("p");
-        item.textContent = text;
-        weekTotal.appendChild(item);
+        weekTotal.appendChild(card);
     }
     const grandTotal = sum.base + sum.sunday + sum.night + sum.sixth + sum.overwork + sum.overtime + sum.extra;
+    let period = "Όλοι οι μήνες";
+    if (monthFilter.value) {
+        period = monthFilter.options[monthFilter.selectedIndex].textContent;
+    }
     summary.textContent =
+        "📊 Σύνολο: " + period + "\n\n" +
         "Ώρες: " + sum.hours.toFixed(2) + "\n" +
         "Βασική αμοιβή: " + sum.base.toFixed(2) + " €\n" +
         "Κυριακές/αργίες: " + sum.sunday.toFixed(2) + " €\n" +

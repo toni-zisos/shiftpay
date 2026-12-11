@@ -1076,3 +1076,67 @@ form::after {
     font-weight: 800;
     color: #fbbf24;
 }
+#week-total .week {
+    margin-bottom: 10px;
+    padding: 14px;
+    background: #1c1c1c;
+    border-left: 4px solid #fbbf24;
+    border-radius: 14px;
+    animation: rise 0.4s ease-out;
+}
+
+.week-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    color: #fafafa;
+}
+
+.week-top span:last-child {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #fbbf24;
+}
+
+.bar {
+    height: 10px;
+    margin: 10px 0 6px;
+    overflow: hidden;
+    background: #262626;
+    border-radius: 99px;
+}
+
+.bar i {
+    display: block;
+    height: 100%;
+    background: #fbbf24;
+    border-radius: 99px;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+    animation: grow 0.8s ease-out;
+}
+
+.bar i.overwork {
+    background: #fb923c;
+}
+
+.bar i.overtime {
+    background: #f87171;
+}
+
+@keyframes grow {
+    from {
+        width: 0;
+    }
+}
+
+.week-label {
+    font-size: 0.78rem;
+    color: #a3a3a3;
+}
+
+.week-extra {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: #fbbf24;
+}
