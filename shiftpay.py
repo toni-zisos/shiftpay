@@ -19,6 +19,14 @@ def night_hours(start_min, end_min):
         night = night + overlap
     return night / 60
 
+def sunday_hours(start_special, next_special, start_min, end_min):
+    hours = 0
+    if start_special:
+        hours = hours + (min(end_min, 24 * 60) - start_min) / 60
+    if next_special and end_min > 24 * 60:
+        hours = hours + (end_min - 24 * 60) / 60
+    return hours
+        
 def ask_number(message):
     while True:
         try:
@@ -46,11 +54,10 @@ def ask_yes_no(message):
             return False
         print("Γράψε ν (ναι) ή ο (όχι).")
 
-def shift_pay(start_min, end_min, rate, legal_rate, sunday, sixth, sixth_rate):
+def shift_pay(start_min, end_min, rate, legal_rate, sunday_hrs, sixth, sixth_rate):
     hours = (end_min - start_min) / 60
     pay = hours * rate
-    if sunday:
-        pay = pay + hours * legal_rate * SURCHARGES["sunday"]
+    pay = pay + sunday_hrs * legal_rate * SURCHARGES["sunday"]
     night = night_hours(start_min, end_min)
     pay = pay + night * legal_rate * SURCHARGES["night"]
     if sixth:
@@ -119,7 +126,7 @@ def main():
     for i in range(count):
         start = ask_time("Ώρα έναρξης (π.χ. 18:30): ")
         end = ask_time("Ώρα λήξης (π.χ. 23:00): ")
-        sunday = ask_yes_no("Κυριακή ή αργία; (ν/ο): ")
+        start_special = ask_yes_no("Η βάρδια ξεκινάει Κυριακή ή αργία; (ν/ο): ")
         sixth = ask_yes_no("Δούλεψες ρεπό (6η μέρα); (ν/ο): ")
         start_h, start_m = start.split(":")
         end_h, end_m = end.split(":")
@@ -127,11 +134,15 @@ def main():
         end_min = int(end_h) * 60 + int(end_m)
         if end_min < start_min:
             end_min = end_min + 24 * 60
+        next_special = False
+        if end_min > 24 * 60:
+            next_special = ask_yes_no("Η επόμενη μέρα είναι Κυριακή ή αργία; (ν/ο): ")
+        sunday_hrs = sunday_hours(start_special, next_special, start_min, end_min)
         hours = (end_min - start_min) / 60
         day_rate = sixth_rate
-        if sunday and sector == "1":
+        if sunday_hrs > 0 and sector == "1":
             day_rate = 0
-        pay = shift_pay(start_min, end_min, rate, legal_rate, sunday, sixth, day_rate)
+        pay = shift_pay(start_min, end_min, rate, legal_rate, sunday_hrs, sixth, day_rate)
         print(f"Βάρδια {i + 1}: {round(hours, 2)} ώρες - {round(pay, 2)} €")
         total_hours = total_hours + hours
         if not sixth:
