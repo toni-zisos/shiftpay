@@ -646,7 +646,7 @@ document.getElementById("clear-button").addEventListener("click", function () {
 });
 
 document.getElementById("export-button").addEventListener("click", function () {
-    const data = JSON.stringify(shifts, null, 2);
+    const data = JSON.stringify({ shifts: shifts, paid: paid }, null, 2);
     const file = new Blob([data], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(file);
@@ -667,7 +667,12 @@ importFile.addEventListener("change", function () {
     }
     file.text().then(function (text) {
         try {
-            const data = JSON.parse(text);
+            let data = JSON.parse(text);
+            let newPaid = null;
+            if (!Array.isArray(data)) {
+                newPaid = data.paid;
+                data = data.shifts;
+            }
             if (!Array.isArray(data)) {
                 throw new Error("not a list");
             }
@@ -675,6 +680,15 @@ importFile.addEventListener("change", function () {
                 shifts.length = 0;
                 for (const shift of data) {
                     shifts.push(shift);
+                }
+                if (newPaid) {
+                    for (const month in paid) {
+                        delete paid[month];
+                    }
+                    for (const month in newPaid) {
+                        paid[month] = newPaid[month];
+                    }
+                    localStorage.setItem("paid", JSON.stringify(paid));
                 }
                 cancelEdit();
                 saveShifts();
