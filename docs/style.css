@@ -252,6 +252,32 @@ button:active {
     border-radius: 14px;
 }
 
+#paid-box {
+    max-width: 460px;
+    margin: 12px auto 0;
+    padding: 18px;
+    background: #1c1c1c;
+    border-left: 4px solid #a3a3a3;
+    border-radius: 14px;
+}
+
+#paid-diff {
+    margin: 12px 0 0;
+    font-weight: 700;
+}
+
+#paid-diff.ok {
+    color: #4ade80;
+}
+
+#paid-diff.missing {
+    color: #f87171;
+}
+
+#paid-diff.more {
+    color: #60a5fa;
+}
+
 #clear-button {
     display: block;
     max-width: 460px;

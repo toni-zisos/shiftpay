@@ -76,6 +76,10 @@ const shiftList = document.getElementById("shift-list");
 const weekTotal = document.getElementById("week-total");
 const summary = document.getElementById("summary");
 const shifts = JSON.parse(localStorage.getItem("shifts")) || [];
+const paid = JSON.parse(localStorage.getItem("paid")) || {};
+const paidBox = document.getElementById("paid-box");
+const paidInput = document.getElementById("paid");
+const paidDiff = document.getElementById("paid-diff");
 const submitButton = document.getElementById("submit-button");
 let editIndex = -1;
 
@@ -326,6 +330,30 @@ function showWeeks() {
         "Υπερωρία: " + sum.overtime.toFixed(2) + " €\n" +
         "Πρόσθετες ώρες (+12%): " + sum.extra.toFixed(2) + " €\n" +
         "Σύνολο: " + grandTotal.toFixed(2) + " €";
+    showPaid(grandTotal);
+}
+
+function showPaid(total) {
+    paidBox.hidden = summary.hidden || monthFilter.value === "";
+    const value = paid[monthFilter.value];
+    if (value === undefined) {
+        paidInput.value = "";
+        paidDiff.textContent = "Γράψε τι σου πλήρωσε ο εργοδότης αυτόν τον μήνα.";
+        paidDiff.className = "";
+        return;
+    }
+    paidInput.value = value;
+    const diff = value - total;
+    if (Math.abs(diff) < 0.01) {
+        paidDiff.textContent = "✅ Πληρώθηκες σωστά!";
+        paidDiff.className = "ok";
+    } else if (diff < 0) {
+        paidDiff.textContent = "⚠️ Λείπουν " + (-diff).toFixed(2) + " €";
+        paidDiff.className = "missing";
+    } else {
+        paidDiff.textContent = "➕ Πήρες " + diff.toFixed(2) + " € παραπάνω";
+        paidDiff.className = "more";
+    }
 }
 
 function easterMonday(year) {
@@ -542,6 +570,18 @@ monthFilter.addEventListener("change", function () {
 
 document.getElementById("summary-button").addEventListener("click", function () {
     summary.hidden = !summary.hidden;
+
+    showWeeks();
+});
+
+paidInput.addEventListener("change", function () {
+    if (paidInput.value === "") {
+        delete paid[monthFilter.value];
+    } else {
+        paid[monthFilter.value] = Number(paidInput.value);
+    }
+    localStorage.setItem("paid", JSON.stringify(paid));
+    showWeeks();
 });
 
 const SETTING_FIELDS = ["mode", "amount", "weekly-hours", "sector", "job", "worker", "continuous", "break", "system"];
