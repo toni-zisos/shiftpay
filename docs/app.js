@@ -219,23 +219,29 @@ function mondayOf(date) {
 function showWeeks() {
     const sum = { hours: 0, base: 0, sunday: 0, night: 0, sixth: 0, overwork: 0, overtime: 0, extra: 0 };
     const weeks = {};
-    for (const shift of shifts) {
-        if (!inMonth(shift)) {
-            continue;
+    const sorted = shifts.slice().sort(function (a, b) {
+        if (a.date < b.date) {
+            return -1;
         }
+        return 1;
+    });
+    for (const shift of sorted) {
         const monday = mondayOf(shift.date);
-        const key = monday.getDate() + "/" + (monday.getMonth() + 1);
+        const key = toDateText(monday);
         if (!(key in weeks)) {
-            weeks[key] = { hours: 0, pay: 0, workHours: 0, rate: shift.rate };
+            weeks[key] = { label: monday.getDate() + "/" + (monday.getMonth() + 1), hours: 0, pay: 0, workHours: 0, rate: shift.rate, first: shift, show: false };
         }
         weeks[key].hours = weeks[key].hours + shift.hours;
         weeks[key].pay = weeks[key].pay + shift.pay;
         if (!shift.sixth) {
             weeks[key].workHours = weeks[key].workHours + shift.hours;
         }
-        sum.hours = sum.hours + shift.hours;
-        for (const part in shift.parts) {
-            sum[part] = sum[part] + shift.parts[part];
+        if (inMonth(shift)) {
+            weeks[key].show = true;
+            sum.hours = sum.hours + shift.hours;
+            for (const part in shift.parts) {
+                sum[part] = sum[part] + shift.parts[part];
+            }
         }
     }
     weekTotal.textContent = "";
@@ -246,6 +252,9 @@ function showWeeks() {
     const contract = Number(document.getElementById("weekly-hours").value);
     for (const key in weeks) {
         const week = weeks[key];
+        if (!week.show) {
+            continue;
+        }
         let overwork = 0;
         let overtime = 0;
         if (week.workHours > limit) {
@@ -256,15 +265,17 @@ function showWeeks() {
         }
         const extra = Math.max(Math.min(week.workHours, 40) - contract, 0);
         const total = week.pay + overwork * week.rate * SURCHARGES.overwork + overtime * week.rate * SURCHARGES.overtime + extra * week.rate * SURCHARGES.part_time_extra;
-        sum.overwork = sum.overwork + overwork * week.rate * SURCHARGES.overwork;
-        sum.overtime = sum.overtime + overtime * week.rate * SURCHARGES.overtime;
-        sum.extra = sum.extra + extra * week.rate * SURCHARGES.part_time_extra;
+        if (inMonth(week.first)) {
+            sum.overwork = sum.overwork + overwork * week.rate * SURCHARGES.overwork;
+            sum.overtime = sum.overtime + overtime * week.rate * SURCHARGES.overtime;
+            sum.extra = sum.extra + extra * week.rate * SURCHARGES.part_time_extra;
+        }
         const card = document.createElement("div");
         card.className = "week";
         const top = document.createElement("div");
         top.className = "week-top";
         const title = document.createElement("span");
-        title.textContent = "📅 Εβδομάδα " + key;
+        title.textContent = "📅 Εβδομάδα " + week.label;
         const money = document.createElement("span");
         money.textContent = total.toFixed(2) + " €";
         top.appendChild(title);
