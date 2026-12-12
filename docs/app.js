@@ -157,6 +157,9 @@ function showShifts() {
         const time = document.createElement("div");
         time.className = "time";
         time.textContent = (s.start || "") + " – " + (s.end || "");
+        if (s.leave) {
+            time.textContent = "Μέρα άδειας";
+        }
         const tags = document.createElement("div");
         tags.className = "tags";
         tags.textContent = s.hours.toFixed(2) + " ώρες";
@@ -168,6 +171,9 @@ function showShifts() {
         }
         if (s.sixth) {
             addTag(tags, "⭐ Ρεπό", "sixth");
+        }
+        if (s.leave) {
+            addTag(tags, "🏖️ Άδεια", "leave");
         }
         info.appendChild(time);
         info.appendChild(tags);
@@ -205,7 +211,9 @@ function showShifts() {
         });
         const buttons = document.createElement("span");
         buttons.className = "actions";
-        buttons.appendChild(edit);
+        if (!s.leave) {
+            buttons.appendChild(edit);
+        }
         buttons.appendChild(remove);
         item.appendChild(buttons);
         shiftList.appendChild(item);
@@ -237,7 +245,7 @@ function showWeeks() {
         }
         weeks[key].hours = weeks[key].hours + shift.hours;
         weeks[key].pay = weeks[key].pay + shift.pay;
-        if (!shift.sixth) {
+        if (!shift.sixth && !shift.leave) {
             weeks[key].workHours = weeks[key].workHours + shift.hours;
         }
         if (inMonth(shift)) {
@@ -551,6 +559,49 @@ form.addEventListener("submit", function (event) {
     showShifts();
     showWeeks();
     suggestDate();
+});
+
+document.getElementById("leave-button").addEventListener("click", function () {
+    const mode = document.getElementById("mode").value;
+    const amount = Number(document.getElementById("amount").value);
+    if (!amount) {
+        openMenu();
+        document.getElementById("amount").focus();
+        result.textContent = "Βάλε πρώτα το ποσό σου στο μενού ☰ (Ρυθμίσεις).";
+        return;
+    }
+    const weeklyHours = Number(document.getElementById("weekly-hours").value);
+    const rate = hourlyRate(mode, amount, weeklyHours);
+    const days = Number(document.getElementById("system").value);
+    const hours = weeklyHours / days;
+    const pay = hours * rate;
+    const date = document.getElementById("date").value;
+    for (const shift of shifts) {
+        if (shift.date === date) {
+            if (!confirm("Έχεις ήδη βάρδια αυτή τη μέρα. Να προστεθεί κι η άδεια;")) {
+                return;
+            }
+            break;
+        }
+    }
+    shifts.push({
+        date: date,
+        start: "",
+        end: "",
+        breakMin: 0,
+        holiday: false,
+        hours: hours,
+        pay: pay,
+        sixth: false,
+        rate: rate,
+        parts: { base: pay, sunday: 0, night: 0, sixth: 0 },
+        leave: true
+    });
+    result.textContent = "🏖️ Άδεια: " + hours.toFixed(2) + " ώρες - " + pay.toFixed(2) + " €";
+    cancelEdit();
+    saveShifts();
+    showShifts();
+    showWeeks();
 });
 
 showShifts();
@@ -997,7 +1048,7 @@ document.getElementById("csv-button").addEventListener("click", function () {
         if (!(key in weeks)) {
             weeks[key] = { workHours: 0, rate: shift.rate, month: shift.date.slice(0, 7) };
         }
-        if (!shift.sixth) {
+        if (!shift.sixth && !shift.leave) {
             weeks[key].workHours = weeks[key].workHours + shift.hours;
         }
     }
@@ -1043,11 +1094,15 @@ document.getElementById("csv-button").addEventListener("click", function () {
             const sunday = parts.sunday || 0;
             const night = parts.night || 0;
             const sixth = parts.sixth || 0;
+            let start = shift.start || "";
+            if (shift.leave) {
+                start = "Άδεια";
+            }
             const d = new Date(shift.date + "T00:00");
             const row = [
                 d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear(),
                 DAYS[d.getDay()],
-                shift.start || "",
+                start,
                 shift.end || "",
                 shift.breakMin || 0,
                 money(shift.hours),

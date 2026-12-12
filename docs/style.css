@@ -486,6 +486,12 @@ form::after {
     }
 }
 
+#leave-button {
+    color: #7dd3fc;
+    background: transparent;
+    border: 2px solid #7dd3fc;
+}
+
 #submit-button:active {
     transform: scale(0.97);
 }
@@ -1089,6 +1095,11 @@ form::after {
 .tag.sunday {
     color: #fbbf24;
     background: #3a2e0b;
+}
+
+.tag.leave {
+    color: #7dd3fc;
+    background: #0c2d3f;
 }
 
 .tag.sixth {
