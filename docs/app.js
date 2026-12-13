@@ -139,6 +139,9 @@ function addTag(parent, text, kind) {
     parent.appendChild(tag);
 }
 function showShifts() {
+    shifts.sort(function (a, b) {
+        return (a.date + (a.start || "")).localeCompare(b.date + (b.start || ""));
+    });
     shiftList.textContent = "";
     fillMonths();
     for (let i = 0; i < shifts.length; i++) {
