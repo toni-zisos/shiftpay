@@ -227,6 +227,34 @@ function showShifts() {
         shiftList.appendChild(item);
     }
     drawStrip();
+    drawQuickTimes();
+}
+
+function drawQuickTimes() {
+    const box = document.getElementById("quick-times");
+    box.textContent = "";
+    const counts = {};
+    for (const shift of shifts) {
+        if (shift.leave || !shift.start) {
+            continue;
+        }
+        const key = shift.start + "-" + shift.end;
+        counts[key] = (counts[key] || 0) + 1;
+    }
+    const keys = Object.keys(counts).sort(function (a, b) {
+        return counts[b] - counts[a];
+    }).slice(0, 3);
+    for (const key of keys) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = key;
+        button.addEventListener("click", function () {
+            const times = key.split("-");
+            document.getElementById("start").value = times[0];
+            document.getElementById("end").value = times[1];
+        });
+        box.appendChild(button);
+    }
 }
 
 function mondayOf(date) {

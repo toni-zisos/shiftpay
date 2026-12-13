@@ -419,6 +419,24 @@ header h1 {
     flex: 1;
 }
 
+#quick-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+}
+
+#quick-times button {
+    width: auto;
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fbbf24;
+    background: #262626;
+    border: 1px solid #3f3f3f;
+}
+
 #ios-tip {
     display: flex;
     align-items: flex-start;
