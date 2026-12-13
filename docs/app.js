@@ -80,6 +80,9 @@ const paid = JSON.parse(localStorage.getItem("paid")) || {};
 const paidBox = document.getElementById("paid-box");
 const paidInput = document.getElementById("paid");
 const paidDiff = document.getElementById("paid-diff");
+const toast = document.getElementById("toast");
+let removed = null;
+let toastTimer = null;
 const submitButton = document.getElementById("submit-button");
 let editIndex = -1;
 
@@ -190,7 +193,9 @@ function showShifts() {
         remove.textContent = "✕";
         remove.className = "remove";
         remove.addEventListener("click", function () {
+            removed = shifts[i];
             shifts.splice(i, 1);
+            showToast("🗑️ Η βάρδια σβήστηκε");
             cancelEdit();
             saveShifts();
             showShifts();
@@ -605,6 +610,27 @@ document.getElementById("leave-button").addEventListener("click", function () {
     saveShifts();
     showShifts();
     showWeeks();
+});
+
+function showToast(text) {
+    document.getElementById("toast-text").textContent = text;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+        toast.hidden = true;
+        removed = null;
+    }, 6000);
+}
+
+document.getElementById("toast-undo").addEventListener("click", function () {
+    if (removed) {
+        shifts.push(removed);
+        removed = null;
+        saveShifts();
+        showShifts();
+        showWeeks();
+    }
+    toast.hidden = true;
 });
 
 showShifts();
