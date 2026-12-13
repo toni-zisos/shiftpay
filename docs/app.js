@@ -83,6 +83,7 @@ const paidDiff = document.getElementById("paid-diff");
 const toast = document.getElementById("toast");
 let removed = null;
 let toastTimer = null;
+let appVersion = null;
 const submitButton = document.getElementById("submit-button");
 let editIndex = -1;
 
@@ -661,13 +662,34 @@ document.getElementById("toast-undo").addEventListener("click", function () {
     toast.hidden = true;
 });
 
+function checkVersion() {
+    fetch("version.json", { cache: "no-store" })
+        .then(function (response) {
+            return response.json();
+        })
+        .then(function (data) {
+            if (appVersion === null) {
+                appVersion = data.version;
+            } else if (data.version !== appVersion) {
+                document.getElementById("update-bar").hidden = false;
+            }
+        })
+        .catch(function () { });
+}
+
+document.getElementById("update-button").addEventListener("click", function () {
+    location.reload();
+});
+
 showShifts();
 showWeeks();
 suggestDate();
+checkVersion();
 
 document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") {
         suggestDate();
+        checkVersion();
     }
 });
 
